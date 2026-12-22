@@ -24,7 +24,7 @@ import WmfReader
 /// BS_PATTERN The low-order 16-bits is a value from the ColorUsage enumeration ([MS-WMF] section 2.1.1.6). Not used and is ignored.
 /// BS_DIBPATTERN The low-order 16 bits is a value from the ColorUsage enumeration. Not used and is ignored.
 /// BS_DIBPATTERNPT The low-order word is be a value from the ColorUsage enumeration. Not used and is ignored.
-public struct LogPenEx {
+public struct LogPenEx: Hashable, Sendable {
     public let penStyle: PenStyle
     public let width: UInt32
     public let brushStyle: BrushStyle
@@ -50,7 +50,7 @@ public struct LogPenEx {
         /// field can be BS_NULL, but only if the line style specified in PenStyle is PS_NULL. The BS_NULL style SHOULD be used to
         /// specify a brush that has no effect.
         let brushStyleRaw: UInt32 = try dataStream.read(endianess: .littleEndian)
-        guard let brushStyle = BrushStyle(rawValue: UInt16(brushStyleRaw)) else {
+        guard let brushStyle = UInt16(exactly: brushStyleRaw).flatMap(BrushStyle.init(rawValue:)) else {
             throw EmfReadError.corrupted
         }
         
@@ -71,18 +71,10 @@ public struct LogPenEx {
         /// StyleEntry (variable, optional): An array of 32-bit unsigned integers that defines the lengths of dashes and gaps in the
         /// line drawn by this pen when the value of PenStyle is PS_USERSTYLE. The array contains the number of entries specified
         /// by NumStyleEntries, but it is used as if it repeated indefinitely.
-        if dataStream.position - startPosition == size {
-            self.styleEntry = []
-            return
-        }
-            
-        let styleEntryCount = max(self.numStyleEntries, 1)
-        var styleEntry: [UInt32] = []
-        styleEntry.reserveCapacity(Int(styleEntryCount))
-        for _ in 0..<styleEntryCount {
-            styleEntry.append(try dataStream.read(endianess: .littleEndian))
+        guard Int64(dataStream.position - startPosition) + Int64(self.numStyleEntries) * 4 <= Int64(size) else {
+            throw EmfReadError.corrupted
         }
         
-        self.styleEntry = styleEntry
+        self.styleEntry = try dataStream.readArray(count: Int(self.numStyleEntries), endianess: .littleEndian)
     }
 }

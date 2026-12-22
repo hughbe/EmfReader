@@ -10,7 +10,7 @@ import DataStream
 /// [MS-EMF] 2.3.4.1 EMR_EOF Record
 /// The EMR_EOF record indicates the end of the metafile and specifies a palette.
 /// Fields not specified in this section are specified in section 2.3.4.
-public struct EMR_EOF {
+public struct EMR_EOF: Hashable, Sendable {
     public let type: UInt32
     public let size: UInt32
     public let nPalEntries: UInt32
@@ -35,6 +35,7 @@ public struct EMR_EOF {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// nPalEntries (4 bytes): An unsigned integer that specifies the number of palette entries.
         let nPalEntries: UInt32 = try dataStream.read(endianess: .littleEndian)
@@ -50,7 +51,7 @@ public struct EMR_EOF {
         /// PaletteEntries (variable): An array of LogPaletteEntry objects (section 2.2.18) that specifies the palette data.
         if offPalEntries != 0 && nPalEntries != 0 {
             guard offPalEntries >= 16 &&
-                    offPalEntries + nPalEntries <= size else {
+                    UInt64(offPalEntries) + UInt64(nPalEntries) * 4 + 4 <= size else {
                 throw EmfReadError.corrupted
             }
 
@@ -68,10 +69,7 @@ public struct EMR_EOF {
         
         /// SizeLast (4 bytes): An unsigned integer that MUST be the same as Size and MUST be the last field of the record and
         /// hence the metafile. LogPaletteEntry objects, if they exist, MUST precede this field.
+        dataStream.position = startPosition + Int(self.size) - 4
         self.sizeLast = try dataStream.read(endianess: .littleEndian)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
     }
 }

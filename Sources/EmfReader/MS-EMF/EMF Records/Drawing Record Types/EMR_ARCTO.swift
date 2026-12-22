@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.5.3 EMR_ARCTO Record
 /// The EMR_ARCTO record specifies an elliptical arc. It resets the current drawing position to the endpoint of the arc.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_ARCTO {
+public struct EMR_ARCTO: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let box: RectL

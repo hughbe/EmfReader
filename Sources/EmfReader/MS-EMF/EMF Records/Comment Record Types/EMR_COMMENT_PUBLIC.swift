@@ -13,7 +13,7 @@ import DataStream
 /// The generic structure of EMR_COMMENT_PUBLIC records is specified as follows.
 /// Fields not specified in this section are specified in section 2.3.3.
 /// See section 2.3.3 for more comment record types.
-public enum EMR_COMMENT_PUBLIC {
+public enum EMR_COMMENT_PUBLIC: Hashable, Sendable {
     /// EMR_COMMENT_BEGINGROUP 2.3.3.4.1 Specifies the beginning of a group of drawing records.
     case beginGroup(_: EMR_COMMENT_BEGINGROUP)
     

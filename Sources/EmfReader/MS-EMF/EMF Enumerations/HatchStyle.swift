@@ -16,7 +16,7 @@
 ///  HS_SOLIDBKCLR = 0x000A,
 ///  HS_DITHEREDBKCLR = 0x000B
 /// } HatchStyle;
-public enum HatchStyle: UInt16, DataStreamCreatable {
+public enum HatchStyle: UInt16, DataStreamCreatable, Sendable {
     /// HS_HORIZONTAL: A horizontal hatch.
     case horizontal = 0x0000
     

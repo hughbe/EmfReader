@@ -365,19 +365,12 @@ final class DumpFileTests: XCTestCase {
             let data = try getData(name: name, fileExtension: fileExtension)
             let file = try EmfFile(data: data)
             
-            try file.enumerateRecords { record in
-                if case .stretchDIBits = record {
-                    print("EMR_STRETCHDIBITS")
-                } else {
-                    print(record)
-                }
-
+            var count = 0
+            try file.enumerateRecords { _ in
+                count += 1
                 return .continue
             }
+            XCTAssertGreaterThan(count, 0, name)
         }
     }
-
-    static var allTests = [
-        ("testDumpEmf", testDumpEmf),
-    ]
 }

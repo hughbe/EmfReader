@@ -12,7 +12,7 @@
 ///  CA_NEGATIVE = 0x0001,
 ///  CA_LOG_FILTER = 0x0002
 /// } ColorAdjustment;
-public struct ColorAdjustmentValues: OptionSet, DataStreamCreatable {
+public struct ColorAdjustmentValues: OptionSet, DataStreamCreatable, Hashable, Sendable {
     public let rawValue: UInt16
     
     public init(rawValue: UInt16) {

@@ -24,7 +24,7 @@
 ///  PAN_MIDLINE_LOW_POINTED = 0x0C,
 ///  PAN_MIDLINE_LOW_SERIFED = 0x0D
 /// } MidLine;
-public enum MidLine: UInt8, DataStreamCreatable {
+public enum MidLine: UInt8, DataStreamCreatable, Sendable {
     /// PAN_ANY: Any.
     case any = 0x00
     

@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-EMF ] 2.2.8 GradientTriangle Object
 /// The GradientTriangle object defines a triangle using TriVertex objects (section 2.2.26) in an EMR_GRADIENTFILL record (section 2.3.5.12).
-public struct GradientTriangle {
+public struct GradientTriangle: Hashable, Sendable {
     public let vertex1: UInt32
     public let vertex2: UInt32
     public let vertex3: UInt32

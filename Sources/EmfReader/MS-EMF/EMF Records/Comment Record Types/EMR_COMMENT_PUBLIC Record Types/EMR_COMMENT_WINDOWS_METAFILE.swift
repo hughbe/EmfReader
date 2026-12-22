@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_COMMENT_WINDOWS_METAFILE record specifies an image in an embedded WMF metafile.
 /// Fields not specified in this section are specified in section 2.3.3 or 2.3.3.4.
 /// See section 2.3.3.4 for more public comment record types.
-public struct EMR_COMMENT_WINDOWS_METAFILE {
+public struct EMR_COMMENT_WINDOWS_METAFILE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let dataSize: UInt32
@@ -43,6 +43,7 @@ public struct EMR_COMMENT_WINDOWS_METAFILE {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// DataSize (4 bytes): An unsigned integer that specifies the size in bytes, of the CommentIdentifier and CommentRecordParm
         /// fields in the RecordBuffer field that follows. It MUST NOT include the size of itself or the size of the AlignmentPadding field,
@@ -89,17 +90,13 @@ public struct EMR_COMMENT_WINDOWS_METAFILE {
         
         /// WinMetafileSize (4 bytes): An unsigned integer that specifies the size in bytes, of the WinMetafilefield.
         self.winMetafileSize = try dataStream.read(endianess: .littleEndian)
-        guard 0x00000024 + self.winMetafileSize <= size else {
+        guard UInt64(0x00000024) + UInt64(self.winMetafileSize) <= size else {
             throw EmfReadError.corrupted
         }
         
         /// WinMetafile (variable): A buffer that contains the WMF metafile.
         self.winMetafile = try dataStream.readBytes(count: Int(self.winMetafileSize))
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

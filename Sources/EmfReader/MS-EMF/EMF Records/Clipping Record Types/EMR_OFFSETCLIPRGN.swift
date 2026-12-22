@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_OFFSETCLIPRGN record moves the current clipping region in the playback device context by the specified offsets.
 /// Fields not specified in this section are specified in section 2.3.2.
 /// See section 2.3.2 for more clipping record types.
-public struct EMR_OFFSETCLIPRGN {
+public struct EMR_OFFSETCLIPRGN: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let offset: PointL

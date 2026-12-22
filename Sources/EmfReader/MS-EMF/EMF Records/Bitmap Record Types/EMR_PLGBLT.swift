@@ -17,7 +17,7 @@ import WmfReader
 /// indicates that the destination pixel color SHOULD NOT be changed. If the mask rectangle is smaller than the source and destination
 /// rectangles, the mask pattern MUST be replicated as necessary.
 /// See section 2.3.1 for more bitmap record types.
-public struct EMR_PLGBLT {
+public struct EMR_PLGBLT: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -62,6 +62,7 @@ public struct EMR_PLGBLT {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19) that specifies the destination bounding rectangle in logical
         /// coordinates. If the intersection of this rectangle with the current clipping regions (section 3.1.1.2.1) in the playback device
@@ -153,7 +154,7 @@ public struct EMR_PLGBLT {
         /// BmiSrc (variable): The source bitmap header.
         if offBmiSrc != 0 && cbBmiSrc != 0 {
             guard offBmiSrc >= 0x0000008C &&
-                    offBmiSrc + cbBmiSrc <= size else {
+                    UInt64(offBmiSrc) + UInt64(cbBmiSrc) <= size else {
                 throw EmfReadError.corrupted
             }
             
@@ -166,7 +167,7 @@ public struct EMR_PLGBLT {
         /// BitsSrc (variable): The source bitmap bits.
         if offBitsSrc != 0 && cbBitsSrc != 0 {
             guard offBitsSrc >= 0x0000008C &&
-                    offBitsSrc + cbBitsSrc <= size else {
+                    UInt64(offBitsSrc) + UInt64(cbBitsSrc) <= size else {
                 throw EmfReadError.corrupted
             }
             
@@ -179,7 +180,7 @@ public struct EMR_PLGBLT {
         /// BmiMask (variable): The mask bitmap header.
         if offBmiMask != 0 && cbBmiMask != 0 {
             guard offBmiMask >= 0x0000008C &&
-                    offBmiMask + cbBmiMask <= size else {
+                    UInt64(offBmiMask) + UInt64(cbBmiMask) <= size else {
                 throw EmfReadError.corrupted
             }
             
@@ -192,7 +193,7 @@ public struct EMR_PLGBLT {
         /// BitsMask (variable): The mask bitmap bits.
         if offBitsMask != 0 && cbBitsMask != 0 {
             guard offBitsMask >= 0x0000008C &&
-                    offBitsMask + cbBitsMask <= size else {
+                    UInt64(offBitsMask) + UInt64(cbBitsMask) <= size else {
                 throw EmfReadError.corrupted
             }
             
@@ -202,10 +203,6 @@ public struct EMR_PLGBLT {
             self.bitsMask = nil
         }
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

@@ -32,7 +32,7 @@
 /// DC_BRUSH = 0x80000012,
 /// DC_PEN = 0x80000013
 /// } StockObject;
-public enum StockObject: UInt32 {
+public enum StockObject: UInt32, Sendable {
     /// WHITE_BRUSH: A white, solid-color brush that is equivalent to a logical brush (LogBrushEx object, section 2.2.12) with
     /// the following properties:
     ///  BrushStyle: BS_SOLID from the BrushStyle enumeration ([MS-WMF] section 2.1.1.4)

@@ -14,7 +14,7 @@ import WmfReader
 /// respectively). If the deleted color space is currently selected into the playback device context, the default object MUST be restored.
 /// An EMR_DELETEOBJECT record (section 2.3.8.3) SHOULD be used instead of this record to delete a logical color space object.
 /// See section 2.3.8 for more object manipulation record types.
-public struct EMR_DELETECOLORSPACE {
+public struct EMR_DELETECOLORSPACE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihCS: UInt32

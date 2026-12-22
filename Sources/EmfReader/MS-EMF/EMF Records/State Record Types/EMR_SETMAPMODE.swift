@@ -11,7 +11,7 @@ import DataStream
 /// The EMR_SETMAPMODE record specifies the current mapping mode, which specifies the unit of measure used to transform page
 /// space units into device space units, and also specifies the orientation of the device's x-axis and y-axis.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETMAPMODE {
+public struct EMR_SETMAPMODE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let mapMode: MapMode

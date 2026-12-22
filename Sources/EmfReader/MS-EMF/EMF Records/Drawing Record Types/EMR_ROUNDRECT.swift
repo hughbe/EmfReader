@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_ROUNDRECT record specifies a rectangle with rounded corners. The rectangle is outlined by using the current pen and
 /// filled by using the current brush.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_ROUNDRECT {
+public struct EMR_ROUNDRECT: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let box: RectL

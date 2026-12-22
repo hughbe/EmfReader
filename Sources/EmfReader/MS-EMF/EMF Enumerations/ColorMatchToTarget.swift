@@ -12,7 +12,7 @@
 ///  COLORMATCHTOTARGET_NOTEMBEDDED = 0x00000000,
 ///  COLORMATCHTOTARGET_EMBEDDED = 0x00000001
 /// } ColorMatchToTarget;
-public enum ColorMatchToTarget: UInt32, DataStreamCreatable {
+public enum ColorMatchToTarget: UInt32, DataStreamCreatable, Sendable {
     /// COLORMATCHTOTARGET_NOTEMBEDDED: Indicates that a color profile has not been embedded in the metafile.
     case notEmbedded = 0x00000000
     

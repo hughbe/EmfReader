@@ -13,7 +13,7 @@ import WmfReader
 /// The object specified by this record MUST be deleted from the EMF object table. If the deleted object is currently selected into the
 /// playback device context, the default object MUST be restored.
 /// See section 2.3.8 for more object manipulation record types.
-public struct EMR_DELETEOBJECT {
+public struct EMR_DELETEOBJECT: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihObject: UInt32

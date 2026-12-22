@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.5.31 EMR_POLYPOLYLINE16 Record
 /// The EMR_POLYPOLYLINE16 record specifies multiple series of connected line segments.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_POLYPOLYLINE16 {
+public struct EMR_POLYPOLYLINE16: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -37,19 +37,20 @@ public struct EMR_POLYPOLYLINE16 {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19), which specifies the bounding rectangle in logical units.
         self.bounds = try RectL(dataStream: &dataStream)
         
         /// NumberOfPolylines (4 bytes): An unsigned integer that specifies the number of polylines.
         self.numberOfPolylines = try dataStream.read(endianess: .littleEndian)
-        guard size >= 0x00000020 + self.numberOfPolylines * 4 else {
+        guard size >= UInt64(0x00000020) + UInt64(self.numberOfPolylines) * 4 else {
             throw EmfReadError.corrupted
         }
         
         /// Count (4 bytes): An unsigned integer that specifies the total number of points in all polylines.
         self.count = try dataStream.read(endianess: .littleEndian)
-        guard size >= 0x00000020 + self.numberOfPolylines * 4 + self.count * 4 else {
+        guard size >= UInt64(0x00000020) + UInt64(self.numberOfPolylines) * 4 + UInt64(self.count) * 4 else {
             throw EmfReadError.corrupted
         }
         
@@ -77,8 +78,6 @@ public struct EMR_POLYPOLYLINE16 {
         
         self.aPoints = aPoints
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

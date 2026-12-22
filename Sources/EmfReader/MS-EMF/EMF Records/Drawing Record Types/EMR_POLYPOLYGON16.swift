@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_POLYPOLYGON16 record specifies a series of closed polygons. Each polygon is outlined using the current pen, and filled
 /// using the current brush and polygon fill mode. The polygons drawn by this record can overlap.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_POLYPOLYGON16 {
+public struct EMR_POLYPOLYGON16: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -38,19 +38,20 @@ public struct EMR_POLYPOLYGON16 {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19), which specifies the bounding rectangle in logical units.
         self.bounds = try RectL(dataStream: &dataStream)
         
         /// NumberOfPolygons (4 bytes): An unsigned integer that specifies the number of polygons.
         self.numberOfPolygons = try dataStream.read(endianess: .littleEndian)
-        guard size >= 0x00000020 + self.numberOfPolygons * 4 else {
+        guard size >= UInt64(0x00000020) + UInt64(self.numberOfPolygons) * 4 else {
             throw EmfReadError.corrupted
         }
         
         /// Count (4 bytes): An unsigned integer that specifies the total number of points in all polygons.
         self.count = try dataStream.read(endianess: .littleEndian)
-        guard size >= 0x00000020 + self.numberOfPolygons * 4 + self.count * 4 else {
+        guard size >= UInt64(0x00000020) + UInt64(self.numberOfPolygons) * 4 + UInt64(self.count) * 4 else {
             throw EmfReadError.corrupted
         }
         
@@ -73,8 +74,6 @@ public struct EMR_POLYPOLYGON16 {
         
         self.aPoints = aPoints
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

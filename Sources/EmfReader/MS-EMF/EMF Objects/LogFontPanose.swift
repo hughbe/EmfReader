@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-EMF] 2.2.16 LogFontPanose Object
 /// The LogFontPanose object specifies the PANOSE characteristics of a logical font.
-public struct LogFontPanose {
+public struct LogFontPanose: Hashable, Sendable {
     public let logFont: LogFont
     public let fullName: String
     public let style: String
@@ -28,11 +28,11 @@ public struct LogFontPanose {
         
         /// FullName (128 bytes): A string of 64 Unicode characters that defines the font's full name. If the length of this string is less
         /// than 64 characters, a terminating NULL MUST be present, after which the remainder of this field MUST be ignored.
-        self.fullName = try dataStream.readString(count: 128, encoding: .utf16LittleEndian)?.trimmingCharacters(in: ["\0"]) ?? ""
+        self.fullName = try dataStream.readFixedUTF16String(count: 64)
         
         /// Style (64 bytes): A string of 32 Unicode characters that defines the font's style. If the length of this string is less than
         /// 32 characters, a terminating NULL MUST be present, after which the remainder of this field MUST be ignored.
-        self.style = try dataStream.readString(count: 64, encoding: .utf16LittleEndian)?.trimmingCharacters(in: ["\0"]) ?? ""
+        self.style = try dataStream.readFixedUTF16String(count: 32)
 
         /// Version (4 bytes): This field MUST be ignored.
         self.version = try dataStream.read(endianess: .littleEndian)

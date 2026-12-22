@@ -10,7 +10,7 @@ import WmfReader
 
 /// [MS-EMF] 2.2.25 RegionDataHeader Object
 /// The RegionDataHeader object defines the properties of a RegionData (section 2.2.24) object.
-public struct RegionDataHeader {
+public struct RegionDataHeader: Hashable, Sendable {
     public let size: UInt32
     public let type: UInt32
     public let countRects: UInt32

@@ -7,7 +7,7 @@
 
 import DataStream
 
-public enum EmfRecord {
+public enum EmfRecord: Hashable, Sendable {
     case polyBezier(_: EMR_POLYBEZIER)
     case polygon(_: EMR_POLYGON)
     case polyLine(_: EMR_POLYLINE)
@@ -135,6 +135,7 @@ public enum EmfRecord {
             throw EmfReadError.corrupted
         }
         
+        try dataStream.checkRecordSize(size)
         dataStream.position = position
         
         switch type {

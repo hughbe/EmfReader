@@ -16,7 +16,7 @@
 ///  RGN_DIFF = 0x04,
 ///  RGN_COPY = 0x05
 /// } RegionMode;
-public enum RegionMode: UInt32, DataStreamCreatable {
+public enum RegionMode: UInt32, DataStreamCreatable, Sendable {
     /// RGN_AND: The new clipping region includes the intersection (overlapping areas) of the current clipping region and the current
     /// path bracket (or new region).
     case and = 0x01

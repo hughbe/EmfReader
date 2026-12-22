@@ -19,7 +19,7 @@ import WmfReader
 ///  EMR_RECTANGLE (section 2.3.5.34)
 ///  EMR_ROUNDRECT (section 2.3.5.35)
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETARCDIRECTION {
+public struct EMR_SETARCDIRECTION: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let arcDirection: ArcDirection

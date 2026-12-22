@@ -20,7 +20,7 @@
 ///  ILLUMINANT_D75 = 0x07,
 ///  ILLUMINANT_FLUORESCENT = 0x08
 /// } Illuminant;
-public enum Illuminant: UInt16, DataStreamCreatable {
+public enum Illuminant: UInt16, DataStreamCreatable, Sendable {
     /// ILLUMINANT_DEVICE_DEFAULT: Device's default. Standard used by output devices.
     case deviceDefault = 0x00
     

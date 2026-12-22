@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_STROKEANDFILLPATH record closes any open figures in a path, strokes the outline of the path by using the current pen,
 /// and fills its interior by using the current brush.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_STROKEANDFILLPATH {
+public struct EMR_STROKEANDFILLPATH: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL

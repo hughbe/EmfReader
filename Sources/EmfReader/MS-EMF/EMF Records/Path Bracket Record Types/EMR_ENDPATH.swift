@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-EMF] 2.3.10 Path Bracket Record Types
 /// EMR_ENDPATH This record closes path bracket construction and selects the path into the playback device context.
-public struct EMR_ENDPATH {
+public struct EMR_ENDPATH: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     

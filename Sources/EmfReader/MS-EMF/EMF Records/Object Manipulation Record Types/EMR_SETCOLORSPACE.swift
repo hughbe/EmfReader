@@ -14,7 +14,7 @@ import WmfReader
 /// The color space specified by this record MUST be used in subsequent EMF drawing operations, until another
 /// EMR_SETCOLORSPACE record changes the object or the object is deleted.
 /// See section 2.3.8 for more object manipulation record types.
-public struct EMR_SETCOLORSPACE {
+public struct EMR_SETCOLORSPACE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihCS: UInt32

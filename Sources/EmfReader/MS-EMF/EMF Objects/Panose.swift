@@ -10,7 +10,7 @@ import DataStream
 /// [MS-EMF] 2.2.21 Panose Object
 /// The Panose object describes the PANOSE font-classification values for a TrueType font. These characteristics are used to associate
 /// the font with other fonts of similar appearance but different names.
-public struct Panose {
+public struct Panose: Hashable, Sendable {
     public let familyType: FamilyType
     public let serifStyle: SerifType
     public let weight: Weight

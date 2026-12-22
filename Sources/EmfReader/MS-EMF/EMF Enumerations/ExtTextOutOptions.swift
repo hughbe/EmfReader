@@ -22,7 +22,7 @@
 ///  ETO_PDY = 0x00002000,
 ///  ETO_REVERSE_INDEX_MAP = 0x00010000
 /// } ExtTextOutOptions;
-public struct ExtTextOutOptions: OptionSet, DataStreamCreatable {
+public struct ExtTextOutOptions: OptionSet, DataStreamCreatable, Hashable, Sendable {
     public let rawValue: UInt32
     
     public init(rawValue: UInt32) {
@@ -77,6 +77,7 @@ public struct ExtTextOutOptions: OptionSet, DataStreamCreatable {
         .smallChars,
         .numericsLocal,
         .numericsLatin,
+        .ignoreLanguage,
         .pdy,
         .reverseIndexMap
     ]

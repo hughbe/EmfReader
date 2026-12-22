@@ -13,7 +13,7 @@ import WmfReader
 /// The current drawing position is neither used nor updated by this record.
 /// If a PS_NULL pen is used, the dimensions of the rectangle are 1 pixel less in height and 1 pixel less in width.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_RECTANGLE {
+public struct EMR_RECTANGLE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let box: RectL

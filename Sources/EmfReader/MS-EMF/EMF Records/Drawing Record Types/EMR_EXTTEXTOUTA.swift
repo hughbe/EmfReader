@@ -16,7 +16,7 @@ import WmfReader
 /// This record SHOULD<64> be emulated with an EMR_EXTTEXTOUTW record (section 2.3.5.8), which requires the ASCII text string
 /// in the EmrText object to be converted to Unicode UTF16-LE encoding.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_EXTTEXTOUTA {
+public struct EMR_EXTTEXTOUTA: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -42,6 +42,7 @@ public struct EMR_EXTTEXTOUTA {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19), which is not used and MUST be ignored on receipt.
         self.bounds = try RectL(dataStream: &dataStream)
@@ -65,13 +66,6 @@ public struct EMR_EXTTEXTOUTA {
                                     recordSize: self.size,
                                     unicode: false)
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        // Seen some cases where there is zero padding of a few more bytes.
-        dataStream.position = startPosition + Int(self.size)
- 
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

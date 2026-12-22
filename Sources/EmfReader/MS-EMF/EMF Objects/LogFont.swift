@@ -10,7 +10,7 @@ import WmfReader
 
 /// [MS-EMF] 2.2.13 LogFont Object
 /// The LogFont object specifies the basic attributes of a logical font.
-public struct LogFont {
+public struct LogFont: Hashable, Sendable {
     public let height: Int32
     public let width: Int32
     public let escapement: Int32
@@ -106,6 +106,6 @@ public struct LogFont {
         /// Facename (64 bytes): A string of no more than 32 Unicode characters that specifies the typeface name of the font. If the
         /// length of this string is less than 32 characters, a terminating NULL MUST be present, after which the remainder of this
         /// field MUST be ignored.
-        self.facename = try dataStream.readString(count: 64, encoding: .utf16LittleEndian)?.trimmingCharacters(in: ["\0"]) ?? ""
+        self.facename = try dataStream.readFixedUTF16String(count: 32)
     }
 }

@@ -7,7 +7,7 @@
 
 import DataStream
 
-public struct LogPalette {
+public struct LogPalette: Hashable, Sendable {
     public let version: UInt16
     public let numberOfEntries: UInt16
     public let paletteEntries: [LogPaletteEntry]

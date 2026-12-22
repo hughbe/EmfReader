@@ -11,7 +11,7 @@ import DataStream
 /// The EMR_COMMENT_EMFPLUS record contains embedded EMF+ records ([MS-EMFPLUS] section 2.3).
 /// Fields not specified in this section are specified in section 2.3.3.
 /// See section 2.3.3 for more comment record types.
-public struct EMR_COMMENT_EMFPLUS {
+public struct EMR_COMMENT_EMFPLUS: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let dataSize: UInt32
@@ -36,6 +36,7 @@ public struct EMR_COMMENT_EMFPLUS {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// DataSize (4 bytes): An unsigned integer that specifies the size in bytes, of the CommentIdentifier and CommentRecordParm
         /// fields in the RecordBuffer field that follows. It MUST NOT include the size of itself or the size of the AlignmentPadding field,
@@ -61,10 +62,6 @@ public struct EMR_COMMENT_EMFPLUS {
         
         /// AlignmentPadding (variable, optional): An array of up to 3 bytes that pads the record so that its total size is a multiple of
         /// 4 bytes. This field MUST be ignored.
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

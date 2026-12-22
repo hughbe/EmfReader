@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.11.5 EMR_PIXELFORMAT Record
 /// The EMR_PIXELFORMAT record specifies the pixel format to use for graphics operations.<83>
 /// See section 2.3.11 for more state record types.
-public struct EMR_PIXELFORMAT {
+public struct EMR_PIXELFORMAT: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let pfd: PixelFormatDescriptor

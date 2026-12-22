@@ -10,7 +10,7 @@ import WmfReader
 
 /// [MS-EMF] 2.2.12 LogBrushEx Object
 /// The LogBrushEx object defines the style, color, and pattern of a device-independent brush.
-public struct LogBrushEx {
+public struct LogBrushEx: Hashable, Sendable {
     public let brushStyle: BrushStyle
     public let color: ColorRef
     public let brushHatch: UInt32
@@ -20,7 +20,7 @@ public struct LogBrushEx {
         /// BrushStyle enumeration ([MS-WMF] section 2.1.1.4). The style values that are supported in this structure are listed
         /// later in this section. The BS_NULL style SHOULD be used to specify a brush that has no effect.
         let brushStyleRaw: UInt32 = try dataStream.read(endianess: .littleEndian)
-        guard let brushStyle = BrushStyle(rawValue: UInt16(brushStyleRaw)) else {
+        guard let brushStyle = UInt16(exactly: brushStyleRaw).flatMap(BrushStyle.init(rawValue:)) else {
             throw EmfReadError.corrupted
         }
         

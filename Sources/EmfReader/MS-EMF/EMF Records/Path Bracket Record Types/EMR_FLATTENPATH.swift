@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-EMF] 2.3.10 Path Bracket Record Types
 /// EMR_FLATTENPATH This record transforms each curve in the current path into a sequence of lines.
-public struct EMR_FLATTENPATH {
+public struct EMR_FLATTENPATH: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     

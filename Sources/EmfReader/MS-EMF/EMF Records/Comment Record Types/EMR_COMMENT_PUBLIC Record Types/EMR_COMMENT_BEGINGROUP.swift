@@ -14,7 +14,7 @@ import WmfReader
 /// This record MUST be followed by a corresponding EMR_COMMENT_ENDGROUP record (section 2.3.3.4.2). These record groups
 /// can be nested.
 /// See section 2.3.3.4 for more public comment record types.
-public struct EMR_COMMENT_BEGINGROUP {
+public struct EMR_COMMENT_BEGINGROUP: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let dataSize: UInt32
@@ -42,6 +42,7 @@ public struct EMR_COMMENT_BEGINGROUP {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// DataSize (4 bytes): An unsigned integer that specifies the size in bytes, of the CommentIdentifier and CommentRecordParm
         /// fields in the RecordBuffer field that follows. It MUST NOT include the size of itself or the size of the AlignmentPadding field,
@@ -74,17 +75,13 @@ public struct EMR_COMMENT_BEGINGROUP {
         
         /// nDescription (4 bytes): The number of Unicode characters in the optional description string that follows.
         self.nDescription = try dataStream.read(endianess: .littleEndian)
-        guard 0x00000028 + self.nDescription * 2 <= self.size else {
+        guard UInt64(0x00000028) + UInt64(self.nDescription) * 2 <= self.size else {
             throw EmfReadError.corrupted
         }
         
         /// Description (variable, optional): A null-terminated Unicode string that describes this group of records.
-        self.description = try dataStream.readString(count: Int(self.nDescription) * 2, encoding: .utf16LittleEndian)!
+        self.description = try dataStream.readUTF16String(count: Int(self.nDescription))
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

@@ -10,7 +10,7 @@ import DataStream
 /// [MS-EMF] 2.2.10 HeaderExtension1 Object
 /// The HeaderExtension1 object defines the first extension to the EMF metafile header. It adds support for a PixelFormatDescriptor
 /// object (section 2.2.22) and OpenGL [OPENGL] records (section 2.3.9).
-public struct HeaderExtension1 {
+public struct HeaderExtension1: Hashable, Sendable {
     public let cbPixelFormat: UInt32
     public let offPixelFormat: UInt32
     public let bOpenGL: UInt32

@@ -10,7 +10,7 @@ import DataStream
 /// [MS-EMF] 2.3.11.17 EMR_SETLAYOUT Record
 /// The EMR_SETLAYOUT record specifies the order in which text and graphics are drawn.<87>
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETLAYOUT {
+public struct EMR_SETLAYOUT: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let layoutMode: Layout
@@ -39,7 +39,7 @@ public struct EMR_SETLAYOUT {
     }
 
     /// LayoutMode (4 bytes): An unsigned integer that specifies the layout mode as follows:
-    public enum Layout: UInt32, DataStreamCreatable {
+    public enum Layout: UInt32, DataStreamCreatable, Sendable {
         /// LAYOUT_LTR 0x00000000 Sets the default horizontal layout to be left-to-right. This is the default mode for English and
         /// European locales.
         case ltr = 0x00000000

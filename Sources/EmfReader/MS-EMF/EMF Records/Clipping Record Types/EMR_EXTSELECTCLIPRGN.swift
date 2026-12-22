@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_EXTSELECTCLIPRGN record combines the specified region with the current clipping region using the specified mode.
 /// Fields not specified in this section are specified in section 2.3.2.
 /// See section 2.3.7 for more object creation record types.
-public struct EMR_EXTSELECTCLIPRGN {
+public struct EMR_EXTSELECTCLIPRGN: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let rgnDataSize: UInt32
@@ -36,6 +36,7 @@ public struct EMR_EXTSELECTCLIPRGN {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// RgnDataSize (4 bytes): An unsigned integer that specifies the size of the RgnData field in bytes.
         let rgnDataSize: UInt32 = try dataStream.read(endianess: .littleEndian)
@@ -64,8 +65,6 @@ public struct EMR_EXTSELECTCLIPRGN {
             throw EmfReadError.corrupted
         }
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

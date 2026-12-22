@@ -1,43 +1,41 @@
 {
-  "object": {
-    "pins": [
-      {
-        "package": "DataStream",
-        "repositoryURL": "https://github.com/hughbe/DataStream",
-        "state": {
-          "branch": null,
-          "revision": "36347be43d95e15263a37883ffc341019fdb733b",
-          "version": "2.0.5"
-        }
-      },
-      {
-        "package": "BitField",
-        "repositoryURL": "https://github.com/hughbe/SwiftBitField",
-        "state": {
-          "branch": null,
-          "revision": "58adee709619b00175ad660cf0755fd2cd0d7af1",
-          "version": "1.0.1"
-        }
-      },
-      {
-        "package": "WindowsDataTypes",
-        "repositoryURL": "https://github.com/hughbe/WindowsDataTypes",
-        "state": {
-          "branch": null,
-          "revision": "470932b721d9f2590aca2ed5850e58cf5b4f0492",
-          "version": "1.0.13"
-        }
-      },
-      {
-        "package": "WmfReader",
-        "repositoryURL": "https://github.com/hughbe/WmfReader",
-        "state": {
-          "branch": null,
-          "revision": "87d06744d64a79ba69810bb110fd0969fde38a9d",
-          "version": "1.0.7"
-        }
+  "pins" : [
+    {
+      "identity" : "datastream",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hughbe/DataStream",
+      "state" : {
+        "revision" : "a5f2222d1183f7e097c542b759935ed1aa737fc2",
+        "version" : "2.1.6"
       }
-    ]
-  },
-  "version": 1
+    },
+    {
+      "identity" : "swiftbitfield",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hughbe/SwiftBitField",
+      "state" : {
+        "revision" : "720902c12584401b9b66504f03529ea9dcd9d019",
+        "version" : "1.0.2"
+      }
+    },
+    {
+      "identity" : "windowsdatatypes",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hughbe/WindowsDataTypes",
+      "state" : {
+        "revision" : "aa227c0ccf1c64bd3e0347f9bc3844abdbf0f1a0",
+        "version" : "1.2.3"
+      }
+    },
+    {
+      "identity" : "wmfreader",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hughbe/WmfReader",
+      "state" : {
+        "revision" : "638a3ab74e6ec5f6067f574304da9f378ed90e64",
+        "version" : "1.0.9"
+      }
+    }
+  ],
+  "version" : 2
 }

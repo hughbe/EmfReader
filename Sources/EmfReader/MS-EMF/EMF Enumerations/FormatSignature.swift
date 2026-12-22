@@ -12,7 +12,7 @@
 ///  ENHMETA_SIGNATURE = 0x464D4520,
 ///  EPS_SIGNATURE = 0x46535045
 /// } FormatSignature;
-public enum FormatSignature: UInt32, DataStreamCreatable {
+public enum FormatSignature: UInt32, DataStreamCreatable, Sendable {
     /// ENHMETA_SIGNATURE: The sequence of ASCII characters "FME ", which denotes EMF data. The reverse of the string is " EMF".
     /// Note: The space character in the string is significant and MUST be present.
     /// This signature is used in the following structures:

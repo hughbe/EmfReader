@@ -14,7 +14,7 @@ import WmfReader
 /// This record MUST be preceded by a corresponding. EMR_COMMENT_BEGINGROUP (section 2.3.3.4.1).
 /// These records can be nested.
 /// See section 2.3.3.4 for more public comment record types.
-public struct EMR_COMMENT_ENDGROUP {
+public struct EMR_COMMENT_ENDGROUP: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let dataSize: UInt32

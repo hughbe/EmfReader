@@ -14,7 +14,7 @@ import WmfReader
 /// The font and text colors used for output are specified by properties in the current state of the playback device context.
 /// EMR_POLYTEXTOUTW SHOULD be emulated with a series of EMR_EXTTEXTOUTW records (section 2.3.5.7), one per string.<71>
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_POLYTEXTOUTW {
+public struct EMR_POLYTEXTOUTW: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -29,7 +29,7 @@ public struct EMR_POLYTEXTOUTW {
         
         /// Type (4 bytes): An unsigned integer that identifies this record type as EMR_POLYTEXTOUTA. This value is 0x00000060.
         self.type = try RecordType(dataStream: &dataStream)
-        guard self.type == RecordType.EMR_POLYTEXTOUTA else {
+        guard self.type == RecordType.EMR_POLYTEXTOUTW else {
             throw EmfReadError.corrupted
         }
         
@@ -41,6 +41,7 @@ public struct EMR_POLYTEXTOUTW {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19), which is not used and MUST be ignored on receipt.
         self.bounds = try RectL(dataStream: &dataStream)
@@ -59,7 +60,7 @@ public struct EMR_POLYTEXTOUTW {
         
         /// cStrings (4 bytes): An unsigned integer that specifies the number of EmrText objects.
         self.cStrings = try dataStream.read(endianess: .littleEndian)
-        guard self.cStrings < 0x6666665 else {
+        guard UInt64(0x00000028) + UInt64(self.cStrings) * 24 <= size else {
             throw EmfReadError.corrupted
         }
         
@@ -76,10 +77,6 @@ public struct EMR_POLYTEXTOUTW {
         
         self.wEmrText = wEmrText
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
- 
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

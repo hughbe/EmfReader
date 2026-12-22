@@ -13,7 +13,7 @@ import WmfReader
 /// of the arc. The arc is drawn along the perimeter of a circle with the given radius and center. The length of the arc is defined by the
 /// given start and sweep angles.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_ANGLEARC {
+public struct EMR_ANGLEARC: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let center: PointL

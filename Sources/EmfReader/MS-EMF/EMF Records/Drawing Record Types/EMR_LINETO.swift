@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_LINETO record specifies a line from the current drawing position up to, but not including, the specified point. It resets the
 /// current position to the specified point.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_LINETO {
+public struct EMR_LINETO: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let point: PointL

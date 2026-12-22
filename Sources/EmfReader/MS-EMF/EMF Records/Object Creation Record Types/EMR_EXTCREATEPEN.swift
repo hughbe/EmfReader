@@ -15,7 +15,7 @@ import WmfReader
 /// The extended logical pen object defined by this record can be selected into the playback device context by an EMR_SELECTOBJECT
 /// record (section 2.3.8.5), which specifies the logical pen to use in subsequent graphics operations.
 /// See section 2.3.7 for more object creation record types.
-public struct EMR_EXTCREATEPEN {
+public struct EMR_EXTCREATEPEN: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihPen: UInt32
@@ -43,6 +43,7 @@ public struct EMR_EXTCREATEPEN {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// ihPen (4 bytes): An unsigned integer that specifies the index of the extended logical pen object in the EMF object table
         /// (section 3.1.1.1). This index MUST be saved so that this object can be reused or modified.
@@ -73,7 +74,7 @@ public struct EMR_EXTCREATEPEN {
         /// BmiSrc (variable): The DIB header, which is the DibHeaderInfo field of a DeviceIndependentBitmap object.
         if offBmi != 0 && cbBmi != 0 {
             guard offBmi >= 0x00000034 &&
-                    offBmi + cbBmi <= size else {
+                    UInt64(offBmi) + UInt64(cbBmi) <= size else {
                 throw EmfReadError.corrupted
             }
             
@@ -86,7 +87,7 @@ public struct EMR_EXTCREATEPEN {
         /// BitsSrc (variable): The DIB bits, which is the aData field of a DeviceIndependentBitmap object.
         if offBits != 0 && cbBits != 0 {
             guard offBits >= 0x00000034 &&
-                    offBits + cbBits <= size else {
+                    UInt64(offBits) + UInt64(cbBits) <= size else {
                 throw EmfReadError.corrupted
             }
             
@@ -97,10 +98,6 @@ public struct EMR_EXTCREATEPEN {
         }
         
         /// Seen garbage at the end.
-        try dataStream.readRestOfRecord(startPosition: startPosition, size: self.size)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

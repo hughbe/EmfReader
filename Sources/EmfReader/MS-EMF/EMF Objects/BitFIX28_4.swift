@@ -11,7 +11,7 @@ import DataStream
 /// The BitFIX28_4 object defines a numeric value in 28.4 bit FIX notation.
 /// The real number represented by this object is computed as follows:
 /// IntValue + (FracValue / 16)
-public struct BitFIX28_4 {
+public struct BitFIX28_4: Hashable, Sendable {
     public let intValue: Int32
     public let fracValue: UInt8
     
@@ -20,12 +20,12 @@ public struct BitFIX28_4 {
     }
     
     public init(dataStream: inout DataStream) throws {
-        var flags: BitFieldReader<Int32> = try dataStream.readBits(endianess: .littleEndian)
+        let rawValue: Int32 = try dataStream.read(endianess: .littleEndian)
         
         /// IntValue (28 bits): The signed, integral part of the number.
-        self.intValue = flags.readBits(count: 28)
+        self.intValue = rawValue >> 4
         
         /// FracValue (4 bits): The unsigned fractional part of the number, in units of one-sixteenth.
-        self.fracValue = UInt8(flags.readRemainingBits())
+        self.fracValue = UInt8(rawValue & 0xF)
     }
 }

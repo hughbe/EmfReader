@@ -12,7 +12,7 @@ import DataStream
 /// context.
 /// For more information concerning transforms and coordinate spaces, see [MSDN-WRLDPGSPC]. See section 2.3.12 for more
 /// transform record types.
-public struct EMR_MODIFYWORLDTRANSFORM {
+public struct EMR_MODIFYWORLDTRANSFORM: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let xform: XForm

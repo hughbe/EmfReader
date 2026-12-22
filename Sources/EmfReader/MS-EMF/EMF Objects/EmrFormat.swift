@@ -10,7 +10,7 @@ import DataStream
 /// [MS-EMF] 2.2.4 EmrFormat Object
 /// The EmrFormat object contains information that identifies the format of image data in an EMR_COMMENT_MULTIFORMATS record
 /// (section 2.3.3.4.3).
-public struct EmrFormat {
+public struct EmrFormat: Hashable, Sendable {
     public let signature: UInt32
     public let version: UInt32
     public let sizeData: UInt32

@@ -14,7 +14,7 @@
 ///  TRANSPARENT = 0x0001,
 ///  OPAQUE = 0x0002
 /// } BackgroundMode;
-public enum BackgroundMode: UInt32, DataStreamCreatable {
+public enum BackgroundMode: UInt32, DataStreamCreatable, Sendable {
     /// TRANSPARENT: Background remains untouched.
     case transparent = 0x0001
 

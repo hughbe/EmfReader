@@ -14,7 +14,7 @@
 ///  DIB_PAL_INDICES = 0x02
 /// } DIBColors;
 /// DIBs are specified by DeviceIndependentBitmap objects ([MS-WMF] section 2.2.2.9).
-public enum DIBColors: UInt32, DataStreamCreatable {
+public enum DIBColors: UInt32, DataStreamCreatable, Sendable {
     /// DIB_RGB_COLORS: The color table contains literal RGB values.
     case rgbColors = 0x00
     

@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_SETMAPPERFLAGS record specifies parameters for the process of matching logical fonts to physical fonts, which is
 /// performed by the font mapper.<88>
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETMAPPERFLAGS {
+public struct EMR_SETMAPPERFLAGS: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let flags: Flags
@@ -41,7 +41,7 @@ public struct EMR_SETMAPPERFLAGS {
     }
     
     /// Flags (4 bytes): An unsigned integer that specifies parameters for the font matching process.
-    public enum Flags: UInt32, DataStreamCreatable {
+    public enum Flags: UInt32, DataStreamCreatable, Sendable {
         /// 0x00000000 The font mapper is not limited to fonts that match the aspect ratio of the output device.
         case dontLimitToFontsThatMatchAspectRatio = 0x00000000
         

@@ -17,7 +17,7 @@
 /// } ModifyWorldTransformMode;
 /// The transform data is specified as an XForm object (section 2.2.28).
 /// For more information concerning transforms and coordinate spaces, see [MSDN-WRLDPGSPC].
-public enum ModifyWorldTransformMode: UInt32, DataStreamCreatable {
+public enum ModifyWorldTransformMode: UInt32, DataStreamCreatable, Sendable {
     /// MWT_IDENTITY: Reset the current transform using the identity matrix. In this mode, the specified transform data is ignored.
     case identify = 0x01
     

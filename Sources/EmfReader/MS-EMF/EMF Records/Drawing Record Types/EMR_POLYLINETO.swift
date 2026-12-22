@@ -13,7 +13,7 @@ import WmfReader
 /// A line SHOULD be drawn from the current position to the first point specified by the aPoints field using the current pen. Each
 /// additional line SHOULD be drawn from the ending point of the previous line to the next point specified by aPoints.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_POLYLINETO {
+public struct EMR_POLYLINETO: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -37,6 +37,7 @@ public struct EMR_POLYLINETO {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19) that specifies the bounding rectangle in logical units.
         self.bounds = try RectL(dataStream: &dataStream)
@@ -49,7 +50,7 @@ public struct EMR_POLYLINETO {
         /// Any extra points MUST be ignored.
         let count: UInt32 = try dataStream.read(endianess: .littleEndian)
         guard count < 0x1FFFFFFC &&
-                0x0000001C + count * 8 == size else {
+                0x0000001C + count * 8 <= size else {
             throw EmfReadError.corrupted
         }
         
@@ -65,8 +66,6 @@ public struct EMR_POLYLINETO {
         
         self.aPoints = aPoints
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

@@ -10,7 +10,7 @@ import WmfReader
 
 /// [MS-EMF] 2.2.24 RegionData Object
 /// The RegionData object specifies data that defines a region, which is made of non-overlapping rectangles.
-public struct RegionData {
+public struct RegionData: Hashable, Sendable {
     public let regionDataHeader: RegionDataHeader
     public let data: [RectL]
     
@@ -23,7 +23,7 @@ public struct RegionData {
         
         /// RegionDataHeader (32 bytes): A 256-bit RegionDataHeader object (section 2.2.25) that defines the contents of the Data field.
         let regionDataHeader = try RegionDataHeader(dataStream: &dataStream)
-        guard 0x00000020 + regionDataHeader.countRects * 16 == size else {
+        guard UInt64(0x00000020) + UInt64(regionDataHeader.countRects) * 16 == size else {
             throw EmfReadError.corrupted
         }
         

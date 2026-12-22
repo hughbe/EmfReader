@@ -16,7 +16,7 @@
 ///  PAN_FAMILY_DECORATIVE = 0x04,
 ///  PAN_FAMILY_PICTORIAL = 0x05
 /// } FamilyType;
-public enum FamilyType: UInt8, DataStreamCreatable {
+public enum FamilyType: UInt8, DataStreamCreatable, Sendable {
     /// PAN_ANY: Any.
     case any = 0x00
     

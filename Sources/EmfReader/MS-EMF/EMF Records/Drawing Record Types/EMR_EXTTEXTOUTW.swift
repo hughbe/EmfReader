@@ -14,7 +14,7 @@ import WmfReader
 /// The font and text colors used for output are specified by properties in the current state of EMF metafile playback (section 3.1).
 /// A rectangle for clipping and/or opaquing can be defined in the EmrText object that is specified in the aEmrText field.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_EXTTEXTOUTW {
+public struct EMR_EXTTEXTOUTW: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -35,11 +35,12 @@ public struct EMR_EXTTEXTOUTW {
         /// Size (4 bytes): An unsigned integer that specifies the size in bytes of this record in the metafile. This value MUST be a
         /// multiple of 4 bytes.
         let size: UInt32 = try dataStream.read(endianess: .littleEndian)
-        guard size >= 0x0000004C && size % 4 == 0 else {
+        guard size >= 0x0000003C && size % 4 == 0 else {
             throw EmfReadError.corrupted
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19). It is not used and MUST be ignored on receipt.
         self.bounds = try RectL(dataStream: &dataStream)
@@ -63,10 +64,6 @@ public struct EMR_EXTTEXTOUTW {
                                     recordSize: self.size,
                                     unicode: true)
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

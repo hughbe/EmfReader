@@ -12,7 +12,7 @@
 ///  AD_COUNTERCLOCKWISE = 0x00000001,
 ///  AD_CLOCKWISE = 0x00000002
 /// } ArcDirection;
-public enum ArcDirection: UInt32, DataStreamCreatable {
+public enum ArcDirection: UInt32, DataStreamCreatable, Sendable {
     /// AD_COUNTERCLOCKWISE: Figures drawn counterclockwise.
     case counterclockwise = 0x00000001
     

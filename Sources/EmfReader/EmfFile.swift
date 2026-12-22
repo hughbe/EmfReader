@@ -26,7 +26,7 @@ import Foundation
 ///  EMF end-of-file: The EMR_EOF record (section 2.3.4.1), which is the last record in the EMF metafile.
 /// EMF records are contiguous because the information that is available for traversing the metafile from record to record depends on it.
 /// From any given EMF record, except EMR_EOF, the length of that record can be used to move to the next record in the metafile.
-public struct EmfFile {
+public struct EmfFile: Sendable {
     public let header: EMR_HEADER
     private let data: DataStream
     
@@ -37,7 +37,9 @@ public struct EmfFile {
     
     public init(dataStream: inout DataStream) throws {
         self.header = try EMR_HEADER(dataStream: &dataStream)
-        self.data = DataStream(slicing: dataStream, startIndex: dataStream.position, count: min(dataStream.remainingCount, Int(header.emfHeader.bytes)))
+        // The Bytes field counts the whole metafile, including the header.
+        let byteCount = Int64(header.emfHeader.bytes) - Int64(header.size)
+        self.data = DataStream(slicing: dataStream, startIndex: dataStream.position, count: Int(min(Int64(dataStream.remainingCount), max(0, byteCount))))
     }
     
     public func enumerateRecords(proc: (EmfRecord) throws -> MetafileEnumerationStatus) throws {
@@ -55,7 +57,7 @@ public struct EmfFile {
         }
     }
     
-    public enum MetafileEnumerationStatus {
+    public enum MetafileEnumerationStatus: Hashable, Sendable {
         case `continue`
         case `break`
     }

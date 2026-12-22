@@ -16,7 +16,7 @@ import DataStream
 /// The EMR_CLOSEFIGURE record SHOULD be used only if there is an open figure in the path bracket. A figure in a path is open
 /// unless it is explicitly closed by processing this record. A figure can be open even if the current point is the same as the starting point.
 /// After processing the EMR_CLOSEFIGURE record, adding a line or curve to the path bracket starts a new figure.
-public struct EMR_CLOSEFIGURE {
+public struct EMR_CLOSEFIGURE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     

@@ -15,7 +15,7 @@ import WmfReader
 /// EMR_POLYTEXTOUTA SHOULD<70> be emulated with a series of EMR_EXTTEXTOUTW records (section 2.3.5.7), one per string.
 /// This requires the ASCII text string in each EmrText object to be converted to Unicode UTF16-LE encoding.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_POLYTEXTOUTA {
+public struct EMR_POLYTEXTOUTA: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -42,6 +42,7 @@ public struct EMR_POLYTEXTOUTA {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19), which is not used and MUST be ignored on receipt.
         self.bounds = try RectL(dataStream: &dataStream)
@@ -60,7 +61,7 @@ public struct EMR_POLYTEXTOUTA {
         
         /// cStrings (4 bytes): An unsigned integer that specifies the number of EmrText objects.
         self.cStrings = try dataStream.read(endianess: .littleEndian)
-        guard self.cStrings < 0x6666665 else {
+        guard UInt64(0x00000028) + UInt64(self.cStrings) * 24 <= size else {
             throw EmfReadError.corrupted
         }
         
@@ -77,10 +78,6 @@ public struct EMR_POLYTEXTOUTA {
         
         self.aEmrText = aEmrText
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
- 
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

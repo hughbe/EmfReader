@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.11.12 EMR_SETBRUSHORGEX Record
 /// The EMR_SETBRUSHORGEX record specifies the origin of the current brush.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETBRUSHORGEX {
+public struct EMR_SETBRUSHORGEX: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let origin: PointL

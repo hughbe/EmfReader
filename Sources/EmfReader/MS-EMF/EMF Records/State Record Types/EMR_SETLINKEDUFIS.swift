@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.11.18 EMR_SETLINKEDUFIS Record
 /// The EMR_SETLINKEDUFIS record sets the UniversalFontIds (section 2.2.27) of linked fonts to use during character lookup.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETLINKEDUFIS {
+public struct EMR_SETLINKEDUFIS: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let uNumLinkedUFI: UInt32
@@ -34,6 +34,7 @@ public struct EMR_SETLINKEDUFIS {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
 
         /// uNumLinkedUFI (4 bytes): An unsigned integer specifying the number of UFIs to follow.
         let uNumLinkedUFI: UInt32 = try dataStream.read(endianess: .littleEndian)
@@ -57,8 +58,6 @@ public struct EMR_SETLINKEDUFIS {
         /// Reserved (8 bytes): This field is reserved and MUST be ignored.
         self.reserved = try dataStream.read(endianess: .littleEndian)
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

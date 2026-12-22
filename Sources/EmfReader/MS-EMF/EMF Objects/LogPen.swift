@@ -10,7 +10,7 @@ import WmfReader
 
 /// [MS-EMF] 2.2.19 LogPen Object
 /// The LogPen object defines the style, width, and color of a logical pen.
-public struct LogPen {
+public struct LogPen: Hashable, Sendable {
     public let penStyle: PenStyle
     public let width: PointL
     public let colorRef: ColorRef

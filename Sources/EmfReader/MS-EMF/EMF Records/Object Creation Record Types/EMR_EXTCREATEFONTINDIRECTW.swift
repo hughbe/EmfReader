@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_EXTCREATEFONTINDIRECTW record defines a logical font for graphics operations.
 /// Fields not specified in this section are specified in section 2.3.7.
 /// See section 2.3.7 for more object creation record types.
-public struct EMR_EXTCREATEFONTINDIRECTW {
+public struct EMR_EXTCREATEFONTINDIRECTW: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihFonts: UInt32
@@ -34,6 +34,7 @@ public struct EMR_EXTCREATEFONTINDIRECTW {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// ihFonts (4 bytes): An unsigned integer that specifies the index of the logical font object in the EMF object table
         /// (section 3.1.1.1). This index MUST be saved so that this object can be reused or modified.
@@ -82,12 +83,10 @@ public struct EMR_EXTCREATEFONTINDIRECTW {
             dataStream.position += excessCount
         }
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
     
-    public enum Elw {
+    public enum Elw: Hashable, Sendable {
         case logFontExDv(_: LogFontExDv)
         case logFontPanose(_: LogFontPanose)
         case logFont(_: LogFont)

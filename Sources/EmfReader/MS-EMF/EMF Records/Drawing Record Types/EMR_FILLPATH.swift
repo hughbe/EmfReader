@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_FILLPATH record closes any open figures in the current path bracket and fills the path's interior by using the current brush
 /// and polygon-filling mode.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_FILLPATH {
+public struct EMR_FILLPATH: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL

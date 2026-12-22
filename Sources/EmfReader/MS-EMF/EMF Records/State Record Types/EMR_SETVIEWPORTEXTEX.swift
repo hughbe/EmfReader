@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.11.28 EMR_SETVIEWPORTEXTEX Record
 /// The EMR_SETVIEWPORTEXTEX record defines the viewport extent.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETVIEWPORTEXTEX {
+public struct EMR_SETVIEWPORTEXTEX: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let extent: SizeL

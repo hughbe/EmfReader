@@ -1,31 +1,21 @@
-// swift-tools-version:5.3
-// The swift-tools-version declares the minimum version of Swift required to build this package.
+// swift-tools-version:5.9
+// Swift 5.9 and 5.10 build with this manifest. Swift 6 and later use Package@swift-6.0.swift, which is the same but
+// builds in the Swift 6 language mode: keep the two in step.
 
 import PackageDescription
 
 let package = Package(
     name: "EmfReader",
     products: [
-        // Products define the executables and libraries a package produces, and make them visible to other packages.
-        .library(
-            name: "EmfReader",
-            targets: ["EmfReader"]),
+        .library(name: "EmfReader", targets: ["EmfReader"]),
     ],
     dependencies: [
-        // Dependencies declare other packages that this package depends on.
-        .package(url: "https://github.com/hughbe/DataStream", from: "2.0.0"),
-        .package(url: "https://github.com/hughbe/WindowsDataTypes", from: "1.0.0"),
-        .package(url: "https://github.com/hughbe/WmfReader", from: "1.0.0"),
+        .package(url: "https://github.com/hughbe/DataStream", from: "2.1.5"),
+        .package(url: "https://github.com/hughbe/WindowsDataTypes", from: "1.2.3"),
+        .package(url: "https://github.com/hughbe/WmfReader", from: "1.0.9"),
     ],
     targets: [
-        // Targets are the basic building blocks of a package. A target can define a module or a test suite.
-        // Targets can depend on other targets in this package, and on products in packages this package depends on.
-        .target(
-            name: "EmfReader",
-            dependencies: ["DataStream", "WmfReader","WindowsDataTypes"]),
-        .testTarget(
-            name: "EmfReaderTests",
-            dependencies: ["EmfReader"],
-            resources: [.process("Resources")]),
+        .target(name: "EmfReader", dependencies: ["DataStream", "WindowsDataTypes", "WmfReader"]),
+        .testTarget(name: "EmfReaderTests", dependencies: ["EmfReader"], resources: [.process("Resources")]),
     ]
 )

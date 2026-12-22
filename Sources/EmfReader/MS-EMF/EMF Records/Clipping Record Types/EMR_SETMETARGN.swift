@@ -13,7 +13,7 @@ import DataStream
 /// After the operation, the current clipping region is set to null.
 /// During playback, drawing occurs only within the intersection of the metaregion and clipping region.
 /// This EMF record specifies no parameters.
-public struct EMR_SETMETARGN {
+public struct EMR_SETMETARGN: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     

@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.8.1 EMR_COLORCORRECTPALETTE Record
 /// The EMR_COLORCORRECTPALETTE record specifies the correction of entries of a logical palette object using WCS.<75>
 /// See section 2.3.8 for more object manipulation record types.
-public struct EMR_COLORCORRECTPALETTE {
+public struct EMR_COLORCORRECTPALETTE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihPalette: UInt32

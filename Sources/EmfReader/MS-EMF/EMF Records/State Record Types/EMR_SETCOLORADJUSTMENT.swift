@@ -16,7 +16,7 @@ import DataStream
 /// until a different ColorAdjustment object is specified by another EMR_SETCOLORADJUSTMENT record, or until the object is
 /// removed by a EMR_DELETEOBJECT record.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETCOLORADJUSTMENT {
+public struct EMR_SETCOLORADJUSTMENT: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let colorAdjustment: ColorAdjustment
@@ -37,15 +37,14 @@ public struct EMR_SETCOLORADJUSTMENT {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// ColorAdjustment (24 bytes): A ColorAdjustment object (section 2.2.2) that specifies color adjustment values.
         self.colorAdjustment = try ColorAdjustment(dataStream: &dataStream)
-        guard 8 + self.colorAdjustment.size == self.size else {
+        guard 8 + UInt32(self.colorAdjustment.size) <= self.size else {
             throw EmfReadError.corrupted
         }
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

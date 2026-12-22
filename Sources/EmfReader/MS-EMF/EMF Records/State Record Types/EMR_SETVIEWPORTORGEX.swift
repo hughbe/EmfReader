@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.11.29 EMR_SETVIEWPORTORGEX Record
 /// The EMR_SETVIEWPORTORGEX record defines the viewport origin
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETVIEWPORTORGEX {
+public struct EMR_SETVIEWPORTORGEX: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let origin: PointL

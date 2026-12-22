@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-EMF] 2.2.27 UniversalFontId Object
 /// The UniversalFontId object defines a mechanism for identifying fonts in EMF metafiles.
-public struct UniversalFontId {
+public struct UniversalFontId: Hashable, Sendable {
     public let checksum: UInt32
     public let index: UInt32
     

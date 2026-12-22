@@ -37,7 +37,7 @@ import DataStream
 ///  If HeaderSize >= 100, the record type is EmfMetafileHeaderExtension1.
 ///  Otherwise, the record type is EmfMetafileHeader.
 /// See section 2.3.4 for more control record types.
-public struct EMR_HEADER {
+public struct EMR_HEADER: Hashable, Sendable {
     public let type: UInt32
     public let size: UInt32
     public let emfHeader: Header
@@ -58,50 +58,53 @@ public struct EMR_HEADER {
         /// Size (4 bytes) The value of the Size field can be used to distinguish between the different EMR_HEADER record types.
         /// See the flowchart in section 2.3.4.2 for details.
         let size: UInt32 = try dataStream.read(endianess: .littleEndian)
+        guard size >= 88 else {
+            throw EmfReadError.corrupted
+        }
+        
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// EmfHeader (80 bytes): A Header object (section 2.2.9), which contains information about the content and structure of the
         /// metafile.
         let emfHeader = try Header(dataStream: &dataStream)
         self.emfHeader = emfHeader
         
-        let emfHeaderExtension1: HeaderExtension1? = nil
-        var headerSize: UInt32 = 88
-        if self.size >= 88 {
-            headerSize = self.size
-            if emfHeader.offDescription >= 88 &&
-                emfHeader.offDescription + emfHeader.nDescription * 2 <= size {
-                headerSize = self.emfHeader.offDescription
+        /// The fixed-size part of the header ends where the first of the variable-length fields starts, or at the end of the record.
+        /// See the flowchart in section 2.3.4.2 for details.
+        let hasDescription = emfHeader.offDescription != 0 && emfHeader.nDescription != 0
+        var headerSize = size
+        if hasDescription {
+            guard emfHeader.offDescription >= 88 &&
+                    UInt64(emfHeader.offDescription) + UInt64(emfHeader.nDescription) * 2 <= size else {
+                throw EmfReadError.corrupted
             }
             
-            if headerSize >= 100 {
-                /// EmfHeaderExtension1 (12 bytes): A HeaderExtension1 object (section 2.2.10), which specifies additional
-                /// information about the image in the metafile.
-                let emfHeaderExtension1  = try HeaderExtension1(dataStream: &dataStream)
-                if emfHeaderExtension1.offPixelFormat >= 88 &&
-                    emfHeaderExtension1.offPixelFormat + emfHeaderExtension1.cbPixelFormat <= size {
-                    if emfHeaderExtension1.offPixelFormat < headerSize {
-                        headerSize = emfHeaderExtension1.offPixelFormat
-                    }
-                }    
+            headerSize = emfHeader.offDescription
+        }
+        
+        if headerSize >= 100 {
+            /// EmfHeaderExtension1 (12 bytes): A HeaderExtension1 object (section 2.2.10), which specifies additional
+            /// information about the image in the metafile.
+            let emfHeaderExtension1 = try HeaderExtension1(dataStream: &dataStream)
+            self.emfHeaderExtension1 = emfHeaderExtension1
+            if emfHeaderExtension1.offPixelFormat != 0 && emfHeaderExtension1.cbPixelFormat != 0 {
+                guard emfHeaderExtension1.offPixelFormat >= 100 &&
+                        UInt64(emfHeaderExtension1.offPixelFormat) + UInt64(emfHeaderExtension1.cbPixelFormat) <= size else {
+                    throw EmfReadError.corrupted
+                }
+                
+                headerSize = min(headerSize, emfHeaderExtension1.offPixelFormat)
             }
+        } else {
+            self.emfHeaderExtension1 = nil
         }
         
         if headerSize >= 108 {
-            /// EmfHeaderExtension1 (12 bytes): A HeaderExtension1 object (section 2.2.10), which specifies additional
-            /// information about the image in the metafile.
-            self.emfHeaderExtension1 = emfHeaderExtension1
-            
             /// EmfHeaderExtension2 (8 bytes): A HeaderExtension2 object (section 2.2.11), which specifies additional information
             /// about the image in the metafile.
             self.emfHeaderExtension2 = try HeaderExtension2(dataStream: &dataStream)
-        } else if headerSize >= 100 {
-            /// EmfHeaderExtension1 (12 bytes): A HeaderExtension1 object (section 2.2.10), which specifies additional
-            /// information about the image in the metafile.
-            self.emfHeaderExtension1 = emfHeaderExtension1
-            self.emfHeaderExtension2 = nil
         } else {
-            self.emfHeaderExtension1 = nil
             self.emfHeaderExtension2 = nil
         }
         
@@ -111,17 +114,11 @@ public struct EMR_HEADER {
         /// EmfDescription (variable): A null-terminated Unicode UTF16-LE string of arbitrary length and content. Its location in the
         /// record and number of characters are specified by the offDescription and nDescription fields, respectively, in EmfHeader.
         /// If the value of either field is zero, no description string is present.
-        if emfHeader.offDescription != 0 && emfHeader.nDescription != 0 {
-            guard emfHeader.offDescription >= dataStream.position &&
-                    emfHeader.offDescription + emfHeader.nDescription <= size else {
-                throw EmfReadError.corrupted
-            }
-
+        if hasDescription {
             dataStream.position = startPosition + Int(emfHeader.offDescription)
-            self.description = try dataStream.readString(count: (Int(emfHeader.nDescription) - 1) * 2, encoding: .utf16LittleEndian) ?? ""
             
-            // Read null terminator.
-            let _: UInt16 = try dataStream.read(endianess: .littleEndian)
+            // The last character is the null terminator.
+            self.description = try dataStream.readUTF16String(count: Int(emfHeader.nDescription) - 1)
         } else {
             self.description = nil
         }
@@ -134,11 +131,6 @@ public struct EMR_HEADER {
         /// offPixelFormat fields, respectively, in EmfHeaderExtension1. If the value of either field is zero, no pixel format descriptor is
         /// present.
         if let emfHeaderExtension1 = emfHeaderExtension1, emfHeaderExtension1.offPixelFormat != 0 && emfHeaderExtension1.cbPixelFormat != 0 {
-            guard emfHeaderExtension1.offPixelFormat >= dataStream.position &&
-                    emfHeaderExtension1.offPixelFormat + emfHeaderExtension1.cbPixelFormat <= size else {
-                throw EmfReadError.corrupted
-            }
-
             dataStream.position = startPosition + Int(emfHeaderExtension1.offPixelFormat)
             self.pixelFormat = try PixelFormatDescriptor(dataStream: &dataStream)
         } else {
@@ -147,10 +139,6 @@ public struct EMR_HEADER {
         
         /// AlignmentPadding (variable, optional): An array of up to 3 bytes that pads the record so that its total size is a multiple of
         /// 4 bytes. This field MUST be ignored.
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

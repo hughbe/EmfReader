@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.5.2 EMR_ARC Record
 /// The EMR_ARC record specifies an elliptical arc.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_ARC {
+public struct EMR_ARC: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let box: RectL

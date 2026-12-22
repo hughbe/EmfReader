@@ -13,7 +13,7 @@ import WmfReader
 /// The logical pen object defined by this record can be selected into the playback device context by an EMR_SELECTOBJECT record
 /// (section 2.3.8.5), which specifies the logical pen to use in subsequent graphics operations.
 /// See section 2.3.7 for more object creation record types.
-public struct EMR_CREATEPEN {
+public struct EMR_CREATEPEN: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihPen: UInt32

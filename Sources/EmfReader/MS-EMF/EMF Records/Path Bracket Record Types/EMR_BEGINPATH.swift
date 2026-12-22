@@ -12,7 +12,7 @@ import DataStream
 /// Once path bracket construction is open, an application can begin specifying records to define the points that lie in the path.
 /// Path bracket construction MUST be closed by an EMR_ABORTPATH or EMR_ENDPATH record.
 /// When an application processes an EMR_BEGINPATH record, path bracket construction MUST NOT be open.
-public struct EMR_BEGINPATH {
+public struct EMR_BEGINPATH: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     

@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-EMF] 2.3.10 Path Bracket Record Types
 /// EMR_WIDENPATH This record redefines the current path as the area that would be painted if its path were drawn using the current pen.
-public struct EMR_WIDENPATH {
+public struct EMR_WIDENPATH: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     

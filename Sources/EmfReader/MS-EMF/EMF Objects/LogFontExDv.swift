@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-EMF] 2.2.15 LogFontExDv Object
 /// The LogFontExDv object specifies the design vector for an extended logical font.
-public struct LogFontExDv {
+public struct LogFontExDv: Hashable, Sendable {
     public let logFontEx: LogFontEx
     public let designVector: DesignVector
     

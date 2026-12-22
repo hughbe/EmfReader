@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-EMF] 2.2.7 GradientRectangle Object
 /// The GradientRectangle object defines a rectangle using TriVertex objects (section 2.2.26) in an EMR_GRADIENTFILL record (section 2.3.5.12).
-public struct GradientRectangle {
+public struct GradientRectangle: Hashable, Sendable {
     public let upperLeft: UInt32
     public let lowerRight: UInt32
     

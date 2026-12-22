@@ -12,7 +12,7 @@
 ///  GM_COMPATIBLE = 0x00000001,
 ///  GM_ADVANCED = 0x00000002
 /// } GraphicsMode;
-public enum GraphicsMode: UInt32, DataStreamCreatable {
+public enum GraphicsMode: UInt32, DataStreamCreatable, Sendable {
     /// GM_COMPATIBLE: TrueType text MUST be written from left to right and right side up, even if the rest of the graphics are
     /// rotated about the x-axis or y-axis because of the current world-to-device transform. Only the height of the text SHOULD be
     /// scaled.<30>

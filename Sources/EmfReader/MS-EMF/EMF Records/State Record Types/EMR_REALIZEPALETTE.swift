@@ -11,7 +11,7 @@ import DataStream
 /// EMR_REALIZEPALETTE 2.3.11 This record maps palette entries from the current LogPalette object (section 2.2.17) to the
 /// system_palette.
 /// This record specifies no parameters.
-public struct EMR_REALIZEPALETTE {
+public struct EMR_REALIZEPALETTE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     

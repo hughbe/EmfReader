@@ -13,7 +13,7 @@ import DataStream
 /// X' = M11 * X + M21 * Y + Dx
 /// Y' = M12 * X + M22 * Y + Dy
 /// For more information concerning transforms and coordinate spaces, see [MSDN-WRLDPGSPC].
-public struct XForm {
+public struct XForm: Hashable, Sendable {
     public let m11: Float
     public let m12: Float
     public let m21: Float

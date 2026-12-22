@@ -12,7 +12,7 @@ import DataStream
 /// EMR_SAVEDC records if any.
 /// An EMR_RESTOREDC record is used to restore the state.
 /// This record specifies no parameters.
-public struct EMR_SAVEDC {
+public struct EMR_SAVEDC: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     

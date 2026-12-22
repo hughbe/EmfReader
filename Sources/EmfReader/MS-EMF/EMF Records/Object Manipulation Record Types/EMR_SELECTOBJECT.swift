@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.8.5 EMR_SELECTOBJECT Record
 /// The EMR_SELECTOBJECT record selects a graphics object into the playback device context.
 /// See section 2.3.8 for more object manipulation record types.
-public struct EMR_SELECTOBJECT {
+public struct EMR_SELECTOBJECT: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihObject: UInt32

@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.8.4 EMR_RESIZEPALETTE Record
 /// The EMR_RESIZEPALETTE record increases or decreases the size of an existing LogPalette object (section 2.2.17).
 /// See section 2.3.8 for more object manipulation record types.
-public struct EMR_RESIZEPALETTE {
+public struct EMR_RESIZEPALETTE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihPal: UInt32

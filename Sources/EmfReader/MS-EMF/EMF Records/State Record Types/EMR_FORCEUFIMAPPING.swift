@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_FORCEUFIMAPPING record forces the font mapper to match fonts based on their UniversalFontId in preference to their
 /// LogFont (section 2.2.13) information.
 /// See section 2.3.11 for more state record types.
-public struct EMR_FORCEUFIMAPPING {
+public struct EMR_FORCEUFIMAPPING: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ufi: UniversalFontId

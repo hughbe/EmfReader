@@ -13,7 +13,7 @@ import WmfReader
 /// The line segments SHOULD be drawn using the current pen. The figures formed by the segments SHOULD NOT filled. The current
 /// drawing position SHOULD neither be used nor updated by this record.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_POLYPOLYLINE {
+public struct EMR_POLYPOLYLINE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -39,6 +39,7 @@ public struct EMR_POLYPOLYLINE {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19), which specifies the bounding rectangle in logical units.
         self.bounds = try RectL(dataStream: &dataStream)
@@ -46,7 +47,7 @@ public struct EMR_POLYPOLYLINE {
         /// NumberOfPolylines (4 bytes): An unsigned integer that specifies the number of polylines, which is the number of elements
         /// in the aPolylinePointCount array.
         self.numberOfPolylines = try dataStream.read(endianess: .littleEndian)
-        guard size >= 0x00000020 + self.numberOfPolylines * 4 else {
+        guard size >= UInt64(0x00000020) + UInt64(self.numberOfPolylines) * 4 else {
             throw EmfReadError.corrupted
         }
         
@@ -58,7 +59,7 @@ public struct EMR_POLYPOLYLINE {
         /// > 1 no 1360
         /// Any extra points MUST be ignored.
         self.count = try dataStream.read(endianess: .littleEndian)
-        guard size >= 0x00000020 + self.numberOfPolylines * 4 + self.count * 8 else {
+        guard size >= UInt64(0x00000020) + UInt64(self.numberOfPolylines) * 4 + UInt64(self.count) * 8 else {
             throw EmfReadError.corrupted
         }
         
@@ -88,8 +89,6 @@ public struct EMR_POLYPOLYLINE {
         
         self.aPoints = aPoints
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

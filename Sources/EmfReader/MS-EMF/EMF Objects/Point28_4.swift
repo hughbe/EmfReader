@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-EMF] 2.2.23 Point28_4 Object
 /// The Point28_4 object represents the location of a point on a device surface with coordinates in 28.4 bit FIX notation.
-public struct Point28_4 {
+public struct Point28_4: Hashable, Sendable {
     public let x: BitFIX28_4
     public let y: BitFIX28_4
     

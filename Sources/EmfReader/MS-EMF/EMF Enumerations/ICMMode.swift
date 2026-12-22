@@ -14,7 +14,7 @@
 ///  ICM_QUERY = 0x03,
 ///  ICM_DONE_OUTSIDEDC = 0x04
 /// } ICMMode;
-public enum ICMMode: UInt32, DataStreamCreatable {
+public enum ICMMode: UInt32, DataStreamCreatable, Sendable {
     /// ICM_OFF: Turns off ICM; turns on old-style color correction of halftones.
     case off = 0x01
     

@@ -9,7 +9,7 @@ import DataStream
 
 /// [SM_EMF] 2.2.26 TriVertex Object
 /// The TriVertex object specifies color and position information for the definition of a rectangle or triangle vertex.
-public struct TriVertex {
+public struct TriVertex: Hashable, Sendable {
     public let x: Int32
     public let y: Int32
     public let red: UInt16

@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.11.21 EMR_SETMITERLIMIT Record
 /// The EMR_SETMITERLIMIT record specifies the limit for the length of miter joins.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETMITERLIMIT {
+public struct EMR_SETMITERLIMIT: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let miterLimit: UInt32

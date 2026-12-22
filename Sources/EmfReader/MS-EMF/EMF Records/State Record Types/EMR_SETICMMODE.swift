@@ -14,7 +14,7 @@ import WmfReader
 /// default color profile SHOULD be used when a bit-block transfer is performed. If the default color profile is not desired, ICM mode
 /// SHOULD be turned off before performing the bit-block transfer.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETICMMODE {
+public struct EMR_SETICMMODE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let icmMode: ICMMode

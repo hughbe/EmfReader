@@ -13,7 +13,7 @@
 ///  GRADIENT_FILL_RECT_V = 0x00000001,
 ///  GRADIENT_FILL_TRIANGLE = 0x00000002
 /// } GradientFill;
-public enum GradientFill: UInt32, DataStreamCreatable {
+public enum GradientFill: UInt32, DataStreamCreatable, Sendable {
     /// GRADIENT_FILL_RECT_H: Color interpolation along a gradient from the left to the right edges of a rectangle.
     case rectH = 0x00000000
     

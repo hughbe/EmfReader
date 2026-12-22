@@ -22,7 +22,7 @@
 ///  PAN_BENT_ARMS_SINGLE_SERIF = 0x0A,
 ///  PAN_BENT_ARMS_DOUBLE_SERIF = 0x0B
 /// } ArmStyle;
-public enum ArmStyle: UInt8, DataStreamCreatable {
+public enum ArmStyle: UInt8, DataStreamCreatable, Sendable {
     /// PAN_ANY: Any.
     case any = 0x00
     

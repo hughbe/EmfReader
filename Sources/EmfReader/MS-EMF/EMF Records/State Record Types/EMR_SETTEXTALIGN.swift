@@ -14,7 +14,7 @@ import DataStream
 /// bounds the text. The reference point is either the current drawing position or a point passed to a text output record.
 /// The rectangle that bounds the text is formed by the character cells in the text string.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETTEXTALIGN {
+public struct EMR_SETTEXTALIGN: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let textAlignmentMode: UInt32

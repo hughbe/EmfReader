@@ -17,14 +17,19 @@ import WmfReader
 /// The size and encoding of the characters in the OutputString is determined by the type of record that contains this object, as follows:
 ///  EMR_EXTTEXTOUTA (section 2.3.5.7) and EMR_POLYTEXTOUTA (section 2.3.5.32) records: 8-bit ASCII characters.
 ///  EMR_EXTTEXTOUTW (section 2.3.5.8) and EMR_POLYTEXTOUTW (section 2.3.5.33) records: 16- bit Unicode UTF16-LE characters.
-public struct EmrText {
+public struct EmrText: Hashable, Sendable {
     public let reference: PointL
     public let chars: UInt32
     public let offString: UInt32
     public let options: ExtTextOutOptions
     public let rectangle: RectL?
     public let offDx: UInt32
+    /// The string. 8-bit characters are decoded as ISO 8859-1. The character set they are really in depends on the selected font, so use
+    /// ``stringBytes`` to decode them exactly. If ``options`` contains `glyphIndex`, these are glyph indexes and not characters.
     public let string: String
+
+    /// The bytes of the string as stored in the record.
+    public let stringBytes: [UInt8]
     public let outputDx: [UInt32]?
     
     public init(dataStream: inout DataStream, recordStartPosition: Int, recordSize: UInt32, unicode: Bool) throws {
@@ -73,15 +78,17 @@ public struct EmrText {
         /// OutputString (variable): An array of characters that specify the string to output. The location of this field is specified by the
         /// value of offString in bytes from the start of this record. The number of characters is specified by the value of Chars.
         if offString != 0 && chars != 0 {
-            let byteCount = unicode ? self.chars * 2 : self.chars
+            let byteCount = UInt64(chars) * (unicode ? 2 : 1)
             guard offString >= lengthOfFixedData &&
-                    offString + byteCount <= recordSize else {
+                    UInt64(offString) + byteCount <= recordSize else {
                 throw EmfReadError.corrupted
             }
             
             dataStream.position = recordStartPosition + Int(offString)
-            self.string = try dataStream.readString(count: Int(byteCount), encoding: unicode ? .utf16LittleEndian : .ascii) ?? ""
+            self.stringBytes = try dataStream.peekBytes(count: Int(byteCount))
+            self.string = unicode ? try dataStream.readUTF16String(count: Int(chars)) : String(latin1: self.stringBytes)
         } else {
+            self.stringBytes = []
             self.string = ""
         }
         
@@ -91,23 +98,22 @@ public struct EmrText {
         /// OutputDx (variable): An array of 32-bit unsigned integers that specify the output spacing between the origins of adjacent
         /// character cells in logical units. The location of this field is specified by the value of offDx in bytes from the start of this record.
         /// If spacing is defined, this field contains the same number of values as characters in the output string.
+        /// If the Options field of the EmrText object contains the ETO_PDY flag, then this buffer contains twice as many values as there
+        /// are characters in the output string, one horizontal and one vertical offset for each, in that order.
         if offDx != 0 {
-            let length = options.contains(.pdy) ? self.string.count * 2 : self.string.count
-            guard offString >= lengthOfFixedData &&
-                    offString + UInt32(length) * 4 <= recordSize else {
+            let length = UInt64(chars) * (options.contains(.pdy) ? 2 : 1)
+            guard offDx >= lengthOfFixedData &&
+                    UInt64(offDx) + length * 4 <= recordSize else {
                 throw EmfReadError.corrupted
             }
             
             dataStream.position = recordStartPosition + Int(offDx)
-            var outputDx: [UInt32] = []
-            outputDx.reserveCapacity(length)
-            for _ in 0..<length {
-                outputDx.append(try dataStream.read(endianess: .littleEndian))
-            }
-            
-            self.outputDx = outputDx
+            self.outputDx = try dataStream.readArray(count: Int(length), endianess: .littleEndian)
         } else {
             self.outputDx = nil
         }
+        
+        // EMR_POLYTEXTOUTA and EMR_POLYTEXTOUTW have an array of these objects before the strings.
+        dataStream.position = recordStartPosition + lengthOfFixedData
     }
 }

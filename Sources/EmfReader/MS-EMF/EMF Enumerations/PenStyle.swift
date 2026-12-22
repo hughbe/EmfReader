@@ -30,7 +30,7 @@ import DataStream
 ///  PS_JOIN_MITER = 0x00002000,
 ///  PS_GEOMETRIC = 0x00010000
 /// } PenStyle;
-public struct PenStyle {
+public struct PenStyle: Hashable, Sendable {
     public let style: Style
     public let endCap: EndCap
     public let join: Join
@@ -66,7 +66,7 @@ public struct PenStyle {
         self.type = type
     }
     
-    public enum Style: UInt32 {
+    public enum Style: UInt32, Sendable {
         /// PS_SOLID: A line style that is a solid color.
         case solid = 0x00000000
         
@@ -97,7 +97,7 @@ public struct PenStyle {
         case alternate = 0x00000008
     }
     
-    public enum EndCap: UInt32 {
+    public enum EndCap: UInt32, Sendable {
         /// PS_ENDCAP_ROUND: A line cap that specifies round ends.
         case round = 0x000000000
 
@@ -108,7 +108,7 @@ public struct PenStyle {
         case flat = 0x00000200
     }
     
-    public enum Join: UInt32 {
+    public enum Join: UInt32, Sendable {
         /// PS_JOIN_ROUND: A line join that specifies round joins.
         case round = 0x00000000
         
@@ -122,7 +122,7 @@ public struct PenStyle {
         case miter = 0x00002000
     }
 
-    public enum PenType: UInt32 {
+    public enum PenType: UInt32, Sendable {
         /// PS_COSMETIC: A pen type that specifies a line with a width of one logical unit and a style that is a solid color.
         case cosmetic = 0x00000000
         

@@ -10,7 +10,7 @@ import DataStream
 /// [MS-EMF] 2.2.11 HeaderExtension2 Object
 /// The HeaderExtension2 object defines the second extension to the EMF metafile header. It adds the ability to measure device surfaces
 /// in micrometers, which enhances the resolution and scalability of EMF metafiles.
-public struct HeaderExtension2 {
+public struct HeaderExtension2: Hashable, Sendable {
     public let micrometersX: UInt32
     public let micrometersY: UInt32
     

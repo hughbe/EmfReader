@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.5.39 EMR_STROKEPATH Record
 /// The EMR_STROKEPATH record renders the specified path by using the current pen.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_STROKEPATH {
+public struct EMR_STROKEPATH: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL

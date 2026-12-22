@@ -18,7 +18,7 @@ import WmfReader
 /// When the fill mode is WINDING, any region that has a nonzero winding value SHOULD be filled. The winding value is the number of
 /// times a pen used to draw the polygon would go around the region. The direction of each edge of the polygon is significant.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETPOLYFILLMODE {
+public struct EMR_SETPOLYFILLMODE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let polygonFillMode: PolygonFillMode

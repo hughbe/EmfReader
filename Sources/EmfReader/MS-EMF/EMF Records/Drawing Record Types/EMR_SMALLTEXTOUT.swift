@@ -14,7 +14,7 @@ import WmfReader
 /// Unicode UTF16-LE character codes, in which the high byte is assumed to be 0.
 /// If ETO_NO_RECT is set in the fuOptions field, the Bounds field is not included in the record.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_SMALLTEXTOUT {
+public struct EMR_SMALLTEXTOUT: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let x: Int32
@@ -43,6 +43,7 @@ public struct EMR_SMALLTEXTOUT {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// x (4 bytes): A signed integer specifying the x-coordinate of where to place the string.
         self.x = try dataStream.read(endianess: .littleEndian)
@@ -59,7 +60,8 @@ public struct EMR_SMALLTEXTOUT {
         self.fuOptions = try ExtTextOutOptions(dataStream: &dataStream)
         let hasRectangle = !self.fuOptions.contains(.noRect)
         let wideString = !self.fuOptions.contains(.smallChars)
-        guard 0x00000024 + (wideString ? 2 * self.cChars : self.cChars) + (hasRectangle ? 16 : 0) <= size else {
+        let byteCount = UInt64(self.cChars) * (wideString ? 2 : 1)
+        guard 0x00000024 + byteCount + (hasRectangle ? 16 : 0) <= size else {
             throw EmfReadError.corrupted
         }
         
@@ -84,15 +86,12 @@ public struct EMR_SMALLTEXTOUT {
         /// TextString (variable): A string that contains the text string to draw, in either 8-bit or 16-bit character codes, according to the
         /// value of the fuOptions field.
         if wideString {
-            self.textString = try dataStream.readString(count: Int(self.cChars) * 2, encoding: .utf16LittleEndian)!
+            self.textString = try dataStream.readUTF16String(count: Int(self.cChars))
         } else {
-            self.textString = try dataStream.readString(count: Int(self.cChars), encoding: .ascii)!
+            /// The 8-bit codes are the low bytes of UTF16-LE characters, in which the high byte is assumed to be 0.
+            self.textString = String(latin1: try dataStream.readBytes(count: Int(self.cChars)))
         }
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.11.30 EMR_SETWINDOWEXTEX Record
 /// The EMR_SETWINDOWEXTEX record defines the window extent.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETWINDOWEXTEX {
+public struct EMR_SETWINDOWEXTEX: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let extent: SizeL

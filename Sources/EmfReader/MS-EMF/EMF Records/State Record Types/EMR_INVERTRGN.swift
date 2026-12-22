@@ -14,7 +14,7 @@ import WmfReader
 /// If the output surface is monochrome, this record SHOULD convert white pixels to black and black pixels to white. For color output,
 /// the inversion is dependent on the type of technology used to generate the colors.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_INVERTRGN {
+public struct EMR_INVERTRGN: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -38,6 +38,7 @@ public struct EMR_INVERTRGN {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19) that specifies the destination bounding rectangle in logical
         /// coordinates. If the intersection of this rectangle with the current clipping region is empty, this record has no effect.
@@ -57,10 +58,6 @@ public struct EMR_INVERTRGN {
         /// when this record is processed.
         self.rgnData = try dataStream.readBytes(count: Int(self.rgnDataSize))
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

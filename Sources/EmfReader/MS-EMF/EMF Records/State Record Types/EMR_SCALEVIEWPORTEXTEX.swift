@@ -17,7 +17,7 @@ import WmfReader
 /// xNewWE = (xOldWE * xNum) / xDenom
 /// yNewWE = (yOldWE * yNum) / yDenom
 /// See section 2.3.11 for more state record types.
-public struct EMR_SCALEVIEWPORTEXTEX {
+public struct EMR_SCALEVIEWPORTEXTEX: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let xNum: Int32

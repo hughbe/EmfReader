@@ -6,11 +6,7 @@ final class MetafileTests: XCTestCase {
         do {
             let data = try getData(name: "online_example", fileExtension: "emf")
             let file = try EmfFile(data: data)
-            print(file)
+            XCTAssertEqual(file.header.type, 1)
         }
     }
-
-    static var allTests = [
-        ("testExample", testExample),
-    ]
 }

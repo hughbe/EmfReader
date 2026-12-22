@@ -22,7 +22,7 @@
 ///  PAN_WEIGHT_BLACK = 0x0A,
 ///  PAN_WEIGHT_NORD = 0x0B
 /// } Weight;
-public enum Weight: UInt8, DataStreamCreatable {
+public enum Weight: UInt8, DataStreamCreatable, Sendable {
     /// PAN_ANY: Any.
     case any = 0x00
     

@@ -13,7 +13,7 @@ import WmfReader
 /// drawing being done.
 /// Fields not specified in this section are specified in section 2.3.6.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_DRAWESCAPE {
+public struct EMR_DRAWESCAPE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let iEscape: MetafileEscapes
@@ -38,11 +38,12 @@ public struct EMR_DRAWESCAPE {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// iEscape (4 bytes): An unsigned integer that specifies the printer driver escape to execute. This MUST be one of the values
         /// in the MetafileEscapes enumeration ([MS-WMF] section 2.1.1.17).
         let iEscapeRaw: UInt32 = try dataStream.read(endianess: .littleEndian)
-        guard let iEscape = MetafileEscapes(rawValue: UInt16(iEscapeRaw)) else {
+        guard let iEscape = UInt16(exactly: iEscapeRaw).flatMap(MetafileEscapes.init(rawValue:)) else {
             throw EmfReadError.corrupted
         }
         
@@ -56,10 +57,6 @@ public struct EMR_DRAWESCAPE {
         
         /// AlignmentPadding (variable, optional): An array of up to 3 bytes that pads the record so that its total size is a multiple of
         /// 4 bytes. This field MUST be ignored.
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

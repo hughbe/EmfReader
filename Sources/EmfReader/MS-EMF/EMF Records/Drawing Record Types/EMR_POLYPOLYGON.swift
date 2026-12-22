@@ -14,7 +14,7 @@ import WmfReader
 /// Each polygon SHOULD be outlined using the current pen, and filled using the current brush and polygon fill mode that are defined
 /// in the playback device context. The polygons defined by this record can overlap.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_POLYPOLYGON {
+public struct EMR_POLYPOLYGON: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -40,6 +40,7 @@ public struct EMR_POLYPOLYGON {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19), which specifies the bounding rectangle in logical units.
         self.bounds = try RectL(dataStream: &dataStream)
@@ -63,7 +64,7 @@ public struct EMR_POLYPOLYGON {
         /// of points.
         let count: UInt32 = try dataStream.read(endianess: .littleEndian)
         guard count < 0x1FFFFFFB &&
-                0x00000020 + numberOfPolygons * 4 + count * 8 == size else {
+                UInt64(0x00000020) + UInt64(numberOfPolygons) * 4 + UInt64(count) * 8 <= size else {
             throw EmfReadError.corrupted
         }
         
@@ -88,8 +89,6 @@ public struct EMR_POLYPOLYGON {
         
         self.aPoints = aPoints
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

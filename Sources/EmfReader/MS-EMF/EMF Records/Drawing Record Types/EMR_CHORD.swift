@@ -17,7 +17,7 @@ import WmfReader
 /// If the starting point and ending point of the curve are the same, a complete ellipse is drawn.
 /// The current drawing position is neither used nor updated by processing this record.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_CHORD {
+public struct EMR_CHORD: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let box: RectL

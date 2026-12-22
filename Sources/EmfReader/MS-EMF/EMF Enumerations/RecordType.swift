@@ -130,7 +130,7 @@
 ///  EMR_COLORMATCHTOTARGETW = 0x00000079,
 ///  EMR_CREATECOLORSPACEW = 0x0000007A
 /// } RecordType;
-public enum RecordType: UInt32, DataStreamCreatable {
+public enum RecordType: UInt32, DataStreamCreatable, Sendable {
     /// EMR_HEADER: This record defines the start of the metafile and specifies its characteristics; its contents, including the
     /// dimensions of the embedded image; the number of records in the metafile; and the resolution of the device on which the
     /// embedded image was created. These values make it possible for the metafile to be device-independent.

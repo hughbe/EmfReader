@@ -15,11 +15,12 @@ import WmfReader
 /// The logical color space object defined by this record can be selected into the playback device context by an EMR_SETCOLORSPACE
 /// record (section 2.3.8.7), which defines the logical color spaceto use in subsequent graphics operations.
 /// See section 2.3.7 for more object creation record types.
-public struct EMR_CREATECOLORSPACEW {
+public struct EMR_CREATECOLORSPACEW: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihCS: UInt32
     public let lcs: LogColorSpaceW
+    public let dwFlags: UInt32
     public let cbData: UInt32
     public let data: [UInt8]
     
@@ -39,6 +40,7 @@ public struct EMR_CREATECOLORSPACEW {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// ihCS (4 bytes): An unsigned integer that specifies the index of the logical color space object in the EMF object table
         /// (section 3.1.1.1). This index MUST be saved so that this object can be reused or modified.
@@ -51,6 +53,10 @@ public struct EMR_CREATECOLORSPACEW {
         /// Unicode UTF16-LE characters.
         self.lcs = try LogColorSpaceW(dataStream: &dataStream)
         
+        /// dwFlags (4 bytes): An unsigned integer that provides information about the data in this record.
+        /// C (1 bit): If set, the Data field contains color profile data.
+        self.dwFlags = try dataStream.read(endianess: .littleEndian)
+        
         /// cbData (4 bytes): An unsigned integer that specifies the size in bytes, of the Data field.
         let cbData: UInt32 = try dataStream.read(endianess: .littleEndian)
         guard cbData < 0xFFFFFD9D &&
@@ -62,12 +68,8 @@ public struct EMR_CREATECOLORSPACEW {
         
         /// Data (variable, optional): An array of bytes that specifies color profile data. When cbData is zero, this field is
         /// optional and is ignored.
-        self.data = try dataStream.readBytes(count: Int(max(1, self.cbData)))
+        self.data = try dataStream.readBytes(count: Int(self.cbData))
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

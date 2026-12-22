@@ -12,7 +12,7 @@ import DataStream
 /// combined with current path bracket.
 /// Fields not specified in this section are specified in section 2.3.2.
 /// This EMF record specifies no parameters.
-public struct EMR_SELECTCLIPPATH {
+public struct EMR_SELECTCLIPPATH: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let regionMode: RegionMode

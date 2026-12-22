@@ -20,7 +20,7 @@ import WmfReader
 /// The dwAction field SHOULD NOT be set to CS_DELETE_TRANSFORM unless color management has already been enabled with an
 /// EMR_SETICMMODE record (section 2.3.11.14).
 /// See section 2.3.11 for more state record types.
-public struct EMR_COLORMATCHTOTARGETW {
+public struct EMR_COLORMATCHTOTARGETW: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let dwAction: ColorSpace
@@ -45,6 +45,7 @@ public struct EMR_COLORMATCHTOTARGETW {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// dwAction (4 bytes): An unsigned integer that specifies a value from the ColorSpace enumeration (section 2.1.7).
         self.dwAction = try ColorSpace(dataStream: &dataStream)
@@ -58,20 +59,15 @@ public struct EMR_COLORMATCHTOTARGETW {
         
         /// cbData (4 bytes): An unsigned integer that specifies the size of the raw data of the target color profile in the Data field.
         self.cbData = try dataStream.read(endianess: .littleEndian)
-        let dataCount = Int(self.cbName) + Int(self.cbData)
-        guard dataCount < 0xFFFFFFE4 &&
-            0x00000018 + dataCount <= size else {
+        let dataCount = UInt64(self.cbName) + UInt64(self.cbData)
+        guard 0x00000018 + dataCount <= size else {
             throw EmfReadError.corrupted
         }
         
         /// Data (variable): An array of size (cbName + cbData) bytes, which specifies the UTF16-LE name and raw data of the target
         /// color profile.
-        self.data = try dataStream.readBytes(count: dataCount)
+        self.data = try dataStream.readBytes(count: Int(dataCount))
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

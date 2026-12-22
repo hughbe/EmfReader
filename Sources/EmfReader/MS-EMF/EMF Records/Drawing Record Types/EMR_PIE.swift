@@ -15,7 +15,7 @@ import WmfReader
 /// ellipse intersects the first radial and extends counterclockwise to the point where the ellipse intersects the second radial.
 /// The current drawing position is neither used nor updated by this record.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_PIE {
+public struct EMR_PIE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let box: RectL

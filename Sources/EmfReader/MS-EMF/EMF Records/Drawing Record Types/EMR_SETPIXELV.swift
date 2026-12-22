@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.5.36 EMR_SETPIXELV Record
 /// The EMR_SETPIXELV record defines the color of the pixel at the specified logical coordinates.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_SETPIXELV {
+public struct EMR_SETPIXELV: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let pixel: PointL

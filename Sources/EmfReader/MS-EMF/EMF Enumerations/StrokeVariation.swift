@@ -19,7 +19,7 @@
 ///  PAN_STROKE_RAPID_HORZ = 0x07,
 ///  PAN_STROKE_INSTANT_VERT = 0x08
 /// } StrokeVariation;
-public enum StrokeVariation: UInt8, DataStreamCreatable {
+public enum StrokeVariation: UInt8, DataStreamCreatable, Sendable {
     /// PAN_ANY: Any.
     case any = 0x00
     

@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_RESTOREDC record restores the playback device context to the specified state. The playback device context is restored
 /// by popping state information off a stack that was created by a prior EMR_SAVEDC record (section 2.3.11).
 /// See section 2.3.11 for more state record types.
-public struct EMR_RESTOREDC {
+public struct EMR_RESTOREDC: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let savedDC: Int32

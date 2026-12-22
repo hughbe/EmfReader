@@ -18,7 +18,7 @@ import WmfReader
 /// Subsequently, the PostScript version of the image can be rendered if that graphics format is supported by the printer driver on the
 /// playback system.<61>
 /// See section 2.3.3.4 for more public comment record types.
-public struct EMR_COMMENT_MULTIFORMATS {
+public struct EMR_COMMENT_MULTIFORMATS: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let dataSize: UInt32
@@ -47,6 +47,7 @@ public struct EMR_COMMENT_MULTIFORMATS {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// DataSize (4 bytes): An unsigned integer that specifies the size in bytes, of the CommentIdentifier and CommentRecordParm
         /// fields in the RecordBuffer field that follows. It MUST NOT include the size of itself or the size of the AlignmentPadding field,
@@ -80,7 +81,7 @@ public struct EMR_COMMENT_MULTIFORMATS {
         
         /// CountFormats (4 bytes): An unsigned integer that specifies the number of graphics formats contained in this record.
         self.countFormats = try dataStream.read(endianess: .littleEndian)
-        guard 0x00000028 + self.countFormats * 16 <= self.size else {
+        guard UInt64(0x00000028) + UInt64(self.countFormats) * 16 <= self.size else {
             throw EmfReadError.corrupted
         }
         
@@ -97,8 +98,8 @@ public struct EMR_COMMENT_MULTIFORMATS {
         var formatData: [[UInt8]] = []
         formatData.reserveCapacity(Int(self.countFormats))
         for format in self.aFormats {
-            guard 12 + format.offData >= 40 + self.countFormats * 16 &&
-                    format.offData + format.sizeData <= size else {
+            guard 12 + UInt64(format.offData) >= 40 + UInt64(self.countFormats) * 16 &&
+                    12 + UInt64(format.offData) + UInt64(format.sizeData) <= size else {
                 throw EmfReadError.corrupted
             }
             
@@ -108,10 +109,6 @@ public struct EMR_COMMENT_MULTIFORMATS {
         
         self.formatData = formatData
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

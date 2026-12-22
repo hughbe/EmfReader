@@ -19,7 +19,7 @@ import WmfReader
 /// to the destination. That is, if cxSrc and cxDest have different signs, a mirror image of the source bitmap along the x-axis is specified.
 /// If cySrc and cyDest have different signs, a mirror image of the source bitmap along the y-axis is specified.
 /// See section 2.3.1 for more bitmap record types.
-public struct EMR_STRETCHDIBITS {
+public struct EMR_STRETCHDIBITS: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -35,8 +35,8 @@ public struct EMR_STRETCHDIBITS {
     public let cbBitsSrc: UInt32
     public let usageSrc: DIBColors
     public let bitBltRasterOperation: UInt32
-    public let cxDest: UInt32
-    public let cyDest: UInt32
+    public let cxDest: Int32
+    public let cyDest: Int32
     public let bmiSrc: [UInt8]?
     public let bitsSrc: [UInt8]?
     
@@ -57,6 +57,7 @@ public struct EMR_STRETCHDIBITS {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19) that specifies the destination bounding rectangle in
         /// logical coordinates. If the intersection of this rectangle with the current clipping regions (section 3.1.1.2.1) in the playback
@@ -118,7 +119,7 @@ public struct EMR_STRETCHDIBITS {
         /// BmiSrc (variable): The source bitmap header.
         if offBmiSrc != 0 && cbBmiSrc != 0 {
             guard offBmiSrc >= 0x00000050 &&
-                    offBmiSrc + cbBmiSrc <= size else {
+                    UInt64(offBmiSrc) + UInt64(cbBmiSrc) <= size else {
                 throw EmfReadError.corrupted
             }
             
@@ -131,7 +132,7 @@ public struct EMR_STRETCHDIBITS {
         /// BitsSrc (variable): The source bitmap bits.
         if offBitsSrc != 0 && cbBitsSrc != 0 {
             guard offBitsSrc >= 0x00000050 &&
-                    offBitsSrc + cbBitsSrc <= size else {
+                    UInt64(offBitsSrc) + UInt64(cbBitsSrc) <= size else {
                 throw EmfReadError.corrupted
             }
             
@@ -141,10 +142,6 @@ public struct EMR_STRETCHDIBITS {
             self.bitsSrc = nil
         }
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

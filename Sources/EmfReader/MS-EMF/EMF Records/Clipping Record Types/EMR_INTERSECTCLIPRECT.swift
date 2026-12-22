@@ -14,7 +14,7 @@ import WmfReader
 /// Fields not specified in this section are specified in section 2.3.2.
 /// The lower and right edges of the specified rectangle are excluded from the clipping region.
 /// See section 2.3.2 for more clipping record types.
-public struct EMR_INTERSECTCLIPRECT {
+public struct EMR_INTERSECTCLIPRECT: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let clip: RectL

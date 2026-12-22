@@ -26,7 +26,7 @@
 ///  PAN_LETT_OBLIQUE_OFF_CENTER = 0x0E,
 ///  PAN_LETT_OBLIQUE_SQUARE = 0x0F
 /// } Letterform;
-public enum Letterform: UInt8, DataStreamCreatable {
+public enum Letterform: UInt8, DataStreamCreatable, Sendable {
     /// PAN_ANY: Any.
     case any = 0x00
     

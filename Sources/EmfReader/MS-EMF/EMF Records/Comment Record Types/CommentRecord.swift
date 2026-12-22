@@ -11,7 +11,7 @@ import DataStream
 /// The Comment record types define formats for specifying arbitrary private data, embedding records in other metafile formats, and
 /// adding new or special-purpose commands.
 /// The following are EMF comment record types.
-public enum CommentRecord {
+public enum CommentRecord: Hashable, Sendable {
     /// EMR_COMMENT 2.3.3.1 Contains arbitrary private data.
     case comment(_: EMR_COMMENT)
     
@@ -58,20 +58,16 @@ public enum CommentRecord {
         /// EMR_COMMENT_EMFSPOOL 0x00000000
         /// EMR_COMMENT_EMFPLUS 0x2B464D45
         /// EMR_COMMENT_PUBLIC 0x43494447
-        if size >= 0x00000014 {
-            let identifier: UInt32 = try dataStream.peek(endianess: .littleEndian)
-            dataStream.position = startPosition
-            if identifier == 0x00000000 {
-                self = .commentEmfSpool(try EMR_COMMENT_EMFSPOOL(dataStream: &dataStream))
-            } else if identifier == 0x2B464D45 {
-                self = .commentEmfPlus(try EMR_COMMENT_EMFPLUS(dataStream: &dataStream))
-            } else if identifier == 0x43494447 {
-                self = .commentPublic(try EMR_COMMENT_PUBLIC(dataStream: &dataStream))
-            } else {
-                self = .comment(try EMR_COMMENT(dataStream: &dataStream))
-            }
+        /// The identifier is part of the data, so data that is too short for the fields of a type is private data.
+        let identifier: UInt32? = dataSize >= 4 ? try dataStream.peek(endianess: .littleEndian) : nil
+        dataStream.position = startPosition
+        if identifier == 0x00000000 && dataSize >= 8 {
+            self = .commentEmfSpool(try EMR_COMMENT_EMFSPOOL(dataStream: &dataStream))
+        } else if identifier == 0x2B464D45 {
+            self = .commentEmfPlus(try EMR_COMMENT_EMFPLUS(dataStream: &dataStream))
+        } else if identifier == 0x43494447 && dataSize >= 8 {
+            self = .commentPublic(try EMR_COMMENT_PUBLIC(dataStream: &dataStream))
         } else {
-            dataStream.position = startPosition
             self = .comment(try EMR_COMMENT(dataStream: &dataStream))
         }
         

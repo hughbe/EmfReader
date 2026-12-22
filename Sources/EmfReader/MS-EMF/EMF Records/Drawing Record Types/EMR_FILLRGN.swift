@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_FILLRGN record fills the specified region by using the specified brush. The current clipping regions used by this record are
 /// maintained in a Regions state element (section 3.1.1.2.1) in the playback device context (section 3.1).
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_FILLRGN {
+public struct EMR_FILLRGN: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -37,6 +37,7 @@ public struct EMR_FILLRGN {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19) that specifies the destination bounding rectangle in logical
         /// coordinates. If the intersection of this rectangle with the current clipping region is empty, this record has no effect.
@@ -60,10 +61,6 @@ public struct EMR_FILLRGN {
         /// when this record is processed.
         self.rgnData = try dataStream.readBytes(count: Int(self.rgnDataSize))
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

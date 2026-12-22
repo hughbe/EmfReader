@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.11.11 EMR_SETBKMODE Record
 /// The EMR_SETBKMODE record specifies the background mix mode to use with text, hatched brushes, and pens that are not solid lines.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETBKMODE {
+public struct EMR_SETBKMODE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let backgroundMode: BackgroundMode

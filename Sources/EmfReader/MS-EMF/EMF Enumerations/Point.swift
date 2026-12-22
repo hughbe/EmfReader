@@ -14,7 +14,7 @@
 ///  PT_BEZIERTO = 0x04,
 ///  PT_MOVETO = 0x06
 /// } Point;
-public enum Point: UInt8, DataStreamCreatable {
+public enum Point: UInt8, DataStreamCreatable, Sendable {
     /// PT_CLOSEFIGURE: A PT_LINETO or PT_BEZIERTO type can be combined with this value by using the bitwise operator OR
     /// to indicate that the corresponding point is the last point in a figure and the figure is closed.
     /// The current position is set to the ending point of the closing line.
@@ -32,4 +32,10 @@ public enum Point: UInt8, DataStreamCreatable {
     
     /// PT_MOVETO: Specifies that this point starts a disjoint figure. This point becomes the new current position.
     case moveTo = 0x06
+
+    /// PT_LINETO combined with PT_CLOSEFIGURE.
+    case lineToCloseFigure = 0x03
+
+    /// PT_BEZIERTO combined with PT_CLOSEFIGURE.
+    case bezierToCloseFigure = 0x05
 }

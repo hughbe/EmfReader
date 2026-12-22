@@ -26,7 +26,7 @@
 ///  PAN_SERIF_FLARED = 0x0E,
 ///  PAN_SERIF_ROUNDED = 0x0F
 /// } SerifType;
-public enum SerifType: UInt8, DataStreamCreatable {
+public enum SerifType: UInt8, DataStreamCreatable, Sendable {
     /// PAN_ANY: Any.
     case any = 0x00
     

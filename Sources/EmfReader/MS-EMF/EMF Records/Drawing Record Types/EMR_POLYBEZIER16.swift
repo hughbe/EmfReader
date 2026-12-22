@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.5.17 EMR_POLYBEZIER16 Record
 /// The EMR_POLYBEZIER16 record specifies one or more Bezier curves. The curves are drawn using the current pen.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_POLYBEZIER16 {
+public struct EMR_POLYBEZIER16: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -35,6 +35,7 @@ public struct EMR_POLYBEZIER16 {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19) that specifies the bounding rectangle in logical units.
         self.bounds = try RectL(dataStream: &dataStream)
@@ -44,7 +45,7 @@ public struct EMR_POLYBEZIER16 {
         /// the initial curve requires an additional starting point.
         let count: UInt32 = try dataStream.read(endianess: .littleEndian)
         guard count < 0x3FFFFFF8 &&
-                0x0000001C + count * 4 == size else {
+                0x0000001C + count * 4 <= size else {
             throw EmfReadError.corrupted
         }
         
@@ -60,8 +61,6 @@ public struct EMR_POLYBEZIER16 {
         
         self.aPoints = aPoints
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

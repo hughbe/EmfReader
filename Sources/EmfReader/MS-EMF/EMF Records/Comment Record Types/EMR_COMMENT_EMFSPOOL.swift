@@ -11,7 +11,7 @@ import DataStream
 /// The EMR_COMMENT_EMFSPOOL record contains embedded EMFSPOOL records ([MS-EMFSPOOL] section 2.2).
 /// Fields not specified in this section are specified in section 2.3.3.
 /// See section 2.3.3 for more comment record types.
-public struct EMR_COMMENT_EMFSPOOL {
+public struct EMR_COMMENT_EMFSPOOL: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let dataSize: UInt32
@@ -37,13 +37,14 @@ public struct EMR_COMMENT_EMFSPOOL {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// DataSize (4 bytes): An unsigned integer that specifies the size in bytes, of the CommentIdentifier and CommentRecordParm
         /// fields in the RecordBuffer field that follows. It MUST NOT include the size of itself or the size of the AlignmentPadding field,
         /// if present.
         let dataSize: UInt32 = try dataStream.read(endianess: .littleEndian)
         guard dataSize < 0xFFFFFFF0 &&
-                dataSize >= 4 &&
+                dataSize >= 8 &&
                 0x0000000C + dataSize <= size else {
             throw EmfReadError.corrupted
         }
@@ -67,10 +68,6 @@ public struct EMR_COMMENT_EMFSPOOL {
         
         /// AlignmentPadding (variable, optional): An array of up to 3 bytes that pads the record so that its total size is a multiple of
         /// 4 bytes. This field MUST be ignored.
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

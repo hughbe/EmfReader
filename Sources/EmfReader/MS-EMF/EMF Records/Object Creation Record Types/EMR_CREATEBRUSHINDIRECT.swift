@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.7.1 EMR_CREATEBRUSHINDIRECT Record
 /// The EMR_CREATEBRUSHINDIRECT record defines a logical brush for graphics operations
 /// See section 2.3.7 for more object creation record types.
-public struct EMR_CREATEBRUSHINDIRECT {
+public struct EMR_CREATEBRUSHINDIRECT: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihBrush: UInt32

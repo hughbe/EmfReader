@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-EMF] 2.3.10 Path Bracket Record Types
 /// EMR_ABORTPATH This record closes path bracket construction and discards the current path.
-public struct EMR_ABORTPATH {
+public struct EMR_ABORTPATH: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     

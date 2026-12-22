@@ -15,7 +15,7 @@ import WmfReader
 /// The logical color space object defined by this record can be selected into the playback device context by an EMR_SETCOLORSPACE
 /// record (section 2.3.8.7), which defines the logical color space to use in subsequent graphics operations.
 /// See section 2.3.7 for more object creation record types.
-public struct EMR_CREATECOLORSPACE {
+public struct EMR_CREATECOLORSPACE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihCS: UInt32
@@ -37,6 +37,7 @@ public struct EMR_CREATECOLORSPACE {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// ihCS (4 bytes): An unsigned integer that specifies the index of the logical color space object in the EMF object table
         /// (section 3.1.1.1). This index MUST be saved so that this object can be reused or modified.
@@ -49,8 +50,6 @@ public struct EMR_CREATECOLORSPACE {
         /// ASCII characters.
         self.lcs = try LogColorSpace(dataStream: &dataStream)
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.11.4 EMR_MOVETOEX Record
 /// The EMR_MOVETOEX record specifies the coordinates of s new drawing position in logical units.
 /// See section 2.3.11 for more state record types.
-public struct EMR_MOVETOEX {
+public struct EMR_MOVETOEX: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let offset: PointL

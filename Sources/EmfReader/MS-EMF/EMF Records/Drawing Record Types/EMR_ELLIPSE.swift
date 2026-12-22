@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_ELLIPSE record specifies an ellipse. The center of the ellipse is the center of the specified bounding rectangle. The ellipse
 /// is outlined by using the current pen and is filled by using the current brush.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_ELLIPSE {
+public struct EMR_ELLIPSE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let box: RectL

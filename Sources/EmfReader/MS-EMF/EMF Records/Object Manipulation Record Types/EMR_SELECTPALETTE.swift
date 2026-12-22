@@ -13,7 +13,7 @@ import WmfReader
 /// The palette specified by this record MUST be used in subsequent EMF drawing operations, until another EMR_SELECTPALETTE
 /// record changes the object or the object is deleted.
 /// See section 2.3.8 for more object manipulation record types.
-public struct EMR_SELECTPALETTE {
+public struct EMR_SELECTPALETTE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihPal: UInt32

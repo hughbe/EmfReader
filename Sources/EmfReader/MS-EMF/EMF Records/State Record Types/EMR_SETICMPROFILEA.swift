@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_SETICMPROFILEA record specifies a color profile in a file with a name consisting of ASCII characters, for graphics
 /// output.<85>
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETICMPROFILEA {
+public struct EMR_SETICMPROFILEA: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let dwFlags: UInt32
@@ -36,6 +36,7 @@ public struct EMR_SETICMPROFILEA {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// dwFlags (4 bytes): An unsigned integer that contains color profile flags.
         self.dwFlags = try dataStream.read(endianess: .littleEndian)
@@ -45,20 +46,15 @@ public struct EMR_SETICMPROFILEA {
         
         /// cbData (4 bytes): An unsigned integer that specifies the size of the color profile data, if it is contained in the Data field.
         self.cbData = try dataStream.read(endianess: .littleEndian)
-        let dataCount = Int(self.cbName) + Int(self.cbData)
-        guard dataCount < 0xFFFFFFE8 &&
-                0x00000014 + dataCount <= size else {
+        let dataCount = UInt64(self.cbName) + UInt64(self.cbData)
+        guard 0x00000014 + dataCount <= size else {
             throw EmfReadError.corrupted
         }
         
         /// Data (variable): An array of size (cbName + cbData) in bytes, which specifies the ASCII name and raw data of the desired
         /// color profile.
-        self.data = try dataStream.readBytes(count: dataCount)
+        self.data = try dataStream.readBytes(count: Int(dataCount))
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

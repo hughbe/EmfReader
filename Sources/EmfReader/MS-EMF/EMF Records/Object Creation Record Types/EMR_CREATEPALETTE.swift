@@ -12,7 +12,7 @@ import WmfReader
 /// The EMR_CREATEPALETTE record defines a logical palette for graphics operations.
 /// Fields not specified in this section are specified in section 2.3.7.
 /// See section 2.3.7 for more object creation record types.
-public struct EMR_CREATEPALETTE {
+public struct EMR_CREATEPALETTE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihPal: UInt32
@@ -34,6 +34,7 @@ public struct EMR_CREATEPALETTE {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// ihPal (4 bytes): An unsigned integer that specifies the index of the logical palette object in the EMF object table (section
         /// 3.1.1.1). This index MUST be saved so that this object can be reused or modified.
@@ -46,8 +47,6 @@ public struct EMR_CREATEPALETTE {
             throw EmfReadError.corrupted
         }
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

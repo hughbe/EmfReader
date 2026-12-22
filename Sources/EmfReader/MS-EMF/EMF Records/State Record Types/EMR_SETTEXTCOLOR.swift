@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.11.26 EMR_SETTEXTCOLOR Record
 /// The EMR_SETTEXTCOLOR record defines the current text foreground color.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETTEXTCOLOR {
+public struct EMR_SETTEXTCOLOR: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let color: ColorRef

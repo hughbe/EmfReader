@@ -17,7 +17,7 @@ import DataStream
 /// produces higher quality images. Also note that an EMR_SETBRUSHORGEX SHOULD be encountered after setting the
 /// STRETCH_HALFTONE mode to avoid brush misalignment.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETSTRETCHBLTMODE {
+public struct EMR_SETSTRETCHBLTMODE: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let stretchMode: StretchMode

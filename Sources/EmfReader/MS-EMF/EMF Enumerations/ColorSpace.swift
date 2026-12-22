@@ -13,7 +13,7 @@
 ///  CS_DISABLE = 0x00000002,
 ///  CS_DELETE_TRANSFORM = 0x00000003
 /// } ColorSpace;
-public enum ColorSpace: UInt32, DataStreamCreatable {
+public enum ColorSpace: UInt32, DataStreamCreatable, Sendable {
     /// CS_ENABLE: Maps colors to the target device's color gamut. This enables color proofing. All subsequent draw commands
     /// render colors as they would appear on the target device.
     case enable = 0x00000001

@@ -11,7 +11,7 @@ import DataStream
 /// The EMR_SETWORLDTRANSFORM record specifies a transform for the current world-space to pagespace transform in the
 /// playback device context.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETWORLDTRANSFORM {
+public struct EMR_SETWORLDTRANSFORM: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let xform: XForm

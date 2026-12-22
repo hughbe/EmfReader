@@ -20,7 +20,7 @@
 ///  PAN_CONTRAST_HIGH = 0x08,
 ///  PAN_CONTRAST_VERY_HIGH = 0x09
 /// } Contrast;
-public enum Contrast: UInt8, DataStreamCreatable {
+public enum Contrast: UInt8, DataStreamCreatable, Sendable {
     /// PAN_ANY: Any.
     case any = 0x00
     

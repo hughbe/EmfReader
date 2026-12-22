@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.5.20 EMR_POLYDRAW Record
 /// The EMR_POLYDRAW record specifies a set of line segments and Bezier curves.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_POLYDRAW {
+public struct EMR_POLYDRAW: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -36,6 +36,7 @@ public struct EMR_POLYDRAW {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19) that specifies the bounding rectangle in logical units.
         self.bounds = try RectL(dataStream: &dataStream)
@@ -68,10 +69,6 @@ public struct EMR_POLYDRAW {
         
         self.abTypes = abTypes
         
-        try dataStream.readFourByteAlignmentPadding(startPosition: startPosition)
-        
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

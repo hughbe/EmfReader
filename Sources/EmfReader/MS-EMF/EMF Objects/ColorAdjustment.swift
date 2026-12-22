@@ -16,7 +16,7 @@ import DataStream
 /// That ColorAdjustment object affects all subsequent EMR_STRETCHBLT and EMR_STRETCHDIBITS records until a different
 /// ColorAdjustment object is specified by another EMR_SETCOLORADJUSTMENT record, or until the object is removed by a
 /// EMR_DELETEOBJECT record.
-public struct ColorAdjustment {
+public struct ColorAdjustment: Hashable, Sendable {
     public let size: UInt16
     public let values: ColorAdjustmentValues
     public let illuminantIndex: Illuminant

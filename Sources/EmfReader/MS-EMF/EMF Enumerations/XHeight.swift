@@ -18,7 +18,7 @@
 ///  PAN_XHEIGHT_DUCKING_STD = 0x06,
 ///  PAN_XHEIGHT_DUCKING_LARGE = 0x07
 /// } XHeight;
-public enum XHeight: UInt8, DataStreamCreatable {
+public enum XHeight: UInt8, DataStreamCreatable, Sendable {
     /// PAN_ANY: Any.
     case any = 0x00
     

@@ -14,7 +14,7 @@ import WmfReader
 /// The result of the intersection is saved as the new current clipping region. The lower and right edges of the specified rectangle MUST
 /// NOT be excluded from clipping.
 /// See section 2.3.2 for more clipping record types.
-public struct EMR_EXCLUDECLIPRECT {
+public struct EMR_EXCLUDECLIPRECT: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let clip: RectL

@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.11.10 EMR_SETBKCOLOR Record
 /// The EMR_SETBKCOLOR record specifies the background color for text output.
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETBKCOLOR {
+public struct EMR_SETBKCOLOR: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let color: ColorRef

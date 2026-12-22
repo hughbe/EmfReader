@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.11.31 EMR_SETWINDOWORGEX Record
 /// The EMR_SETWINDOWORGEX record defines the window origin
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETWINDOWORGEX {
+public struct EMR_SETWINDOWORGEX: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let origin: PointL

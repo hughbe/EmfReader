@@ -20,7 +20,7 @@
 ///  PAN_PROP_VERY_CONDENSED = 0x08,
 ///  PAN_PROP_MONOSPACED = 0x09
 /// } Proportion;
-public enum Proportion: UInt8, DataStreamCreatable {
+public enum Proportion: UInt8, DataStreamCreatable, Sendable {
     /// PAN_ANY: Any.
     case any = 0x00
     

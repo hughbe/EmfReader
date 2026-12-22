@@ -10,7 +10,7 @@ import DataStream
 /// [MS-EMF] 2.2.22 PixelFormatDescriptor Object
 /// The PixelFormatDescriptor object specifies the pixel format of a drawing surface.
 /// The PixelFormatDescriptor object is used in EMR_HEADER records (section 2.3.4.2) to specify the pixel format of the output surface.
-public struct PixelFormatDescriptor {
+public struct PixelFormatDescriptor: Hashable, Sendable {
     public let nSize: UInt16
     public let nVersion: UInt16
     public let dwFlags: UInt32
@@ -34,9 +34,9 @@ public struct PixelFormatDescriptor {
     public let cAuxBuffers: UInt8
     public let iLayerType: UInt8
     public let bReserved: UInt8
-    public let dwLayerMask: UInt8
-    public let dwVisibleMask: UInt8
-    public let dwDamageMask: UInt8
+    public let dwLayerMask: UInt32
+    public let dwVisibleMask: UInt32
+    public let dwDamageMask: UInt32
     
     public init(dataStream: inout DataStream) throws {
         let startPosition = dataStream.position
@@ -154,7 +154,7 @@ public struct PixelFormatDescriptor {
         self.bReserved = try dataStream.read()
         
         /// dwLayerMask (4 bytes): This field MAY be ignored.
-        self.dwLayerMask = try dataStream.read()
+        self.dwLayerMask = try dataStream.read(endianess: .littleEndian)
         
         /// dwVisibleMask (4 bytes): Specifies the transparent color or index of an underlay plane. When the pixel type is RGBA,
         /// dwVisibleMask is a transparent RGB color value. When the pixel type is color index, it is a transparent index value.
@@ -169,7 +169,7 @@ public struct PixelFormatDescriptor {
     }
     
     /// iPixelType (1 byte): The type of pixel data.
-    public enum PixelType: UInt8, DataStreamCreatable {
+    public enum PixelType: UInt8, DataStreamCreatable, Sendable {
         /// PFD_TYPE_RGBA 0x00 The pixel format is RGBA.
         case rgba = 0x00
         

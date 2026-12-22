@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.5.6 EMR_EXTFLOODFILL Record
 /// The EMR_EXTFLOODFILL record fills an area of the display surface with the current brush.
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_EXTFLOODFILL {
+public struct EMR_EXTFLOODFILL: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let start: PointL

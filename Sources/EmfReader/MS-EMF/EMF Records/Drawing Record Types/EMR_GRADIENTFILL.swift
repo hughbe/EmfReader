@@ -11,7 +11,7 @@ import WmfReader
 /// [MS-EMF] 2.3.5.12 EMR_GRADIENTFILL Record
 /// The EMR_GRADIENTFILL record specifies filling rectangles or triangles with gradients of color.<67>
 /// See section 2.3.5 for more drawing record types.
-public struct EMR_GRADIENTFILL {
+public struct EMR_GRADIENTFILL: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let bounds: RectL
@@ -38,6 +38,7 @@ public struct EMR_GRADIENTFILL {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// Bounds (16 bytes): A RectL object ([MS-WMF] section 2.2.2.19), which specifies the inclusive-inclusive bounding
         /// rectangle in logical units.
@@ -45,7 +46,7 @@ public struct EMR_GRADIENTFILL {
         
         /// nVer (4 bytes): An unsigned integer that specifies the number of vertexes.
         self.nVer = try dataStream.read(endianess: .littleEndian)
-        guard 0x00000024 + self.nVer * 16 <= self.size else {
+        guard UInt64(0x00000024) + UInt64(self.nVer) * 16 <= self.size else {
             throw EmfReadError.corrupted
         }
         
@@ -55,8 +56,8 @@ public struct EMR_GRADIENTFILL {
         /// ulMode (4 bytes): An unsigned integer that specifies the gradient fill mode. This value is in the GradientFill enumeration
         /// (section 2.1.15).
         self.ulMode = try GradientFill(dataStream: &dataStream)
-        let vertexIndicesSize: UInt32 = (self.ulMode == .triangle) ? 12 : 8
-        guard 0x00000024 + self.nVer * 16 + self.nTri * vertexIndicesSize <= self.size else {
+        let vertexIndicesSize: UInt64 = (self.ulMode == .triangle) ? 12 : 8
+        guard UInt64(0x00000024) + UInt64(self.nVer) * 16 + UInt64(self.nTri) * vertexIndicesSize <= self.size else {
             throw EmfReadError.corrupted
         }
         
@@ -99,15 +100,13 @@ public struct EMR_GRADIENTFILL {
             dataStream.position += paddingSize
         }
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
     
     /// VertexIndexes (variable): An array of nTri GradientRectangle objects (section 2.2.7) or GradientTriangle objects
     /// (section 2.2.8), depending on the value of the ulMode field. Each object specifies indexes into the array of
     /// TriVertex objects in the VertexObjects field.
-    public enum VertexIndex {
+    public enum VertexIndex: Hashable, Sendable {
         case rectangle(_: GradientRectangle)
         case triangle(_: GradientTriangle)
     }

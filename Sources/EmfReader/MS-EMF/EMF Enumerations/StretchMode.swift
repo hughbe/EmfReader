@@ -15,7 +15,7 @@
 ///  STRETCH_DELETESCANS = 0x03,
 ///  STRETCH_HALFTONE = 0x04
 /// } StretchMode;
-public enum StretchMode: UInt32, DataStreamCreatable {
+public enum StretchMode: UInt32, DataStreamCreatable, Sendable {
     /// STRETCH_ANDSCANS: Performs a Boolean AND operation using the color values for the eliminated and existing pixels.
     /// If the bitmap is a monochrome bitmap, this mode preserves black pixels at the expense of white pixels.
     case andScans = 0x01

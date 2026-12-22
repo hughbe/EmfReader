@@ -15,7 +15,7 @@ import WmfReader
 /// The monochrome pattern brush object defined by this record can be selected into the playback device context by an
 /// EMR_SELECTOBJECT record (section 2.3.8.5), which specifies the pattern brush to use in subsequent graphics operations.
 /// See section 2.3.7 for more object creation record types.
-public struct EMR_CREATEMONOBRUSH {
+public struct EMR_CREATEMONOBRUSH: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let ihBrush: UInt32
@@ -43,6 +43,7 @@ public struct EMR_CREATEMONOBRUSH {
         }
         
         self.size = size
+        try dataStream.checkRecordSize(size)
         
         /// ihBrush (4 bytes): An unsigned integer that specifies the index of the monochrome pattern brush object in the EMF object
         /// table (section 3.1.1.1). This index MUST be saved so that this object can be reused or modified.
@@ -71,7 +72,7 @@ public struct EMR_CREATEMONOBRUSH {
         /// BmiSrc (variable): The DIB header, which is the DibHeaderInfo field of a DeviceIndependentBitmap object.
         if offBmi != 0 && cbBmi != 0 {
             guard offBmi >= 32 &&
-                    offBmi + cbBmi <= size else {
+                    UInt64(offBmi) + UInt64(cbBmi) <= size else {
                 throw EmfReadError.corrupted
             }
             
@@ -84,7 +85,7 @@ public struct EMR_CREATEMONOBRUSH {
         /// BitsSrc (variable): The DIB bits, which is the aData field of a DeviceIndependentBitmap object.
         if offBits != 0 && cbBits != 0 {
             guard offBits >= 32 &&
-                    offBits + cbBits <= size else {
+                    UInt64(offBits) + UInt64(cbBits) <= size else {
                 throw EmfReadError.corrupted
             }
             
@@ -94,8 +95,6 @@ public struct EMR_CREATEMONOBRUSH {
             self.bitsSrc = nil
         }
         
-        guard dataStream.position - startPosition == self.size else {
-            throw EmfReadError.corrupted
-        }
+        try dataStream.finishRecord(startPosition: startPosition, size: self.size)
     }
 }

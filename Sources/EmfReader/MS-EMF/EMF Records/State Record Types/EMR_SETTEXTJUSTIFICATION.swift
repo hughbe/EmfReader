@@ -10,7 +10,7 @@ import DataStream
 /// [MS-EMF] 2.3.11.27 EMR_SETTEXTJUSTIFICATION Record
 /// The EMR_SETTEXTJUSTIFICATION record specifies the amount of extra space to add to break characters for text justification.<90>
 /// See section 2.3.11 for more state record types.
-public struct EMR_SETTEXTJUSTIFICATION {
+public struct EMR_SETTEXTJUSTIFICATION: Hashable, Sendable {
     public let type: RecordType
     public let size: UInt32
     public let nBreakExtra: Int32

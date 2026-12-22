@@ -18,7 +18,7 @@ import DataStream
 /// EpsData object.
 ///  The EmrFormat object also specifies an offData field that indicates where the EpsData object is in the FormatData field in the
 /// EMR_COMMENT_MULTIFORMATS record.
-public struct EpsData {
+public struct EpsData: Hashable, Sendable {
     public let sizeData: UInt32
     public let version: UInt32
     public let points: [Point28_4]

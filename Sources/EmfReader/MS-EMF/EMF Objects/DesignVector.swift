@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-EMF] 2.2.3 DesignVector Object
 /// The DesignVector (section 2.2.3) object defines the design vector, which specifies values for the font axes of a multiple master font.
-public struct DesignVector {
+public struct DesignVector: Hashable, Sendable {
     public let signature: UInt32
     public let numAxes: UInt32
     public let values: [Int32]
